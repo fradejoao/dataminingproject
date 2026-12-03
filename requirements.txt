@@ -2,4 +2,5 @@ pandas
 numpy
 matplotlib>=3.10
 scikit-learn==1.9.0
+scipy
 jupyterlab

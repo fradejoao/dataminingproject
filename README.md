@@ -71,3 +71,36 @@ Open `notebooks/Group21_EDA_Code.ipynb` in JupyterLab. Its relative data path as
 All 76 code cells, including both bonuses, were executed successfully in a new virtual environment installed from the updated `requirements.txt` on 4 November 2026: Python 3.14.6, pandas 3.1.0, NumPy 2.5.4, scikit-learn 1.9.0 and Matplotlib 3.11.2. Outputs are saved in both notebook copies. Checks confirmed preservation of the main dataset and original analytical results, feature calculations, anomaly eligibility, score direction, profile summaries, threshold sensitivity and fixed-seed reproducibility. The dashboard export preserves every member and keeps 1,132 unscored anomaly flags missing. Matplotlib 3.10 or newer is required for the boxplot orientation argument. The tested scikit-learn version is pinned to support reproducing the anomaly results.
 
 Group 21: João Frade (20260557), Alfredo Soudo (20260591), and Maria Coutinho (20260657). Profile hypotheses are provisional and do not represent fitted clusters.
+
+## Deliverable 2 preparation
+
+[Part A of the clustering notebook](notebooks/Group21_Clustering_Code.ipynb) turns the raw export into one row per member and into the inputs of each segmentation perspective. Run it from the repository root or from `notebooks/`, with the original CSV in `data/raw/`; it takes about ten seconds. Clustering itself (Part B) is still to be added to the same notebook.
+
+- **15,000 members.** Besides the 15 repeated rows, 450 IDs (CW015001–CW015450) are copies of other member records with at most two perturbed attributes. They are removed and the copy-to-member map is kept.
+- **Field meanings checked against the records.** The reference (extraction) date is inferred as 2024-01-01. An end date of 1970-01-01 means no end was recorded: the membership was apparently open. A recorded end is the *first* end, not a confirmed departure. `days_since_last_visit` counts the days without a visit at the end of the observed window (first end or 2024-01-01). Its value 999 is a placeholder recomputed from the dates. The last period is 61 days.
+- **Repairs only where the evidence shows the correct value:**
+  - revenue in cents (83, plus one pending case with an unknown plan);
+  - meeting hours in minutes (19);
+  - weekly visits ten times too high (50);
+  - invalid plan days and end dates (two impossible tenures are bounded by the dates).
+
+  Doubtful cases are only flagged. Every repair and imputation is logged per member with its original and prepared value.
+- **Revenue.** Zero, negative and missing revenue (18% of members) is treated as unknown, not €0. It is imputed by KNN on the revenue drivers (about 1% median error on hidden values; wider tails in full-time and private-office plans) for later projection. Part B will fit value segments on 12,227 reference members and evaluate projections for the other 2,773. For unknown five-day plans, validation and final imputation both use the mean price level of the two compatible plans.
+- **Three perspectives:**
+  - value: log monthly revenue and tenure; alternative adds renewals;
+  - behavior: utilization and meeting, event and guest-pass intensity; alternative adds inactivity;
+  - support-service needs: five 0/1 flags.
+
+  Only the value and behavior matrices are standardised (StandardScaler; the value scaling is learned on the reference set). The service flags stay 0/1. All 15,000 members have complete inputs in every matrix.
+
+The notebook writes `data/processed/preclustering/Group21_PreClustering_Data.zip` (ignored by Git). It contains:
+
+- the member table;
+- the five matrices (main and alternative);
+- the scaling parameters;
+- the duplicate map;
+- the repair log, by rule and by member.
+
+[The review of the preparation](review/Group21_PreClustering_Review.md), in Portuguese, records the changes since Deliverable 1, the three review rounds and the remaining work for Part B. Earlier versions are kept locally: the first draft in `.local/precluster-backup-2026-12-02/` and the reviewed version in `.local/precluster-backup-2026-12-03/`.
+
+Tested on 3 December 2026 with Python 3.14.6, pandas 3.1.0, NumPy 2.5.4, scikit-learn 1.9.0, SciPy 1.18.1 and Matplotlib 3.11.2.
