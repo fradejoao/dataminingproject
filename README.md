@@ -72,9 +72,11 @@ All 76 code cells, including both bonuses, were executed successfully in a new v
 
 Group 21: João Frade (20260557), Alfredo Soudo (20260591), and Maria Coutinho (20260657). Profile hypotheses are provisional and do not represent fitted clusters.
 
-## Deliverable 2 preparation
+## Deliverable 2: clustering
 
-[Part A of the clustering notebook](notebooks/Group21_Clustering_Code.ipynb) turns the raw export into one row per member and into the inputs of each segmentation perspective. Run it from the repository root or from `notebooks/`, with the original CSV in `data/raw/`; it takes about ten seconds. Clustering itself (Part B) is still to be added to the same notebook.
+[The clustering notebook](notebooks/Group21_Clustering_Code.ipynb) has two parts. Part A (Sections 1–12) turns the raw export into one row per member and into the inputs of each segmentation perspective. Part B (Sections 13–18) segments the members from each perspective, merges them and answers the guideline questions. Run it from the repository root or from `notebooks/`, with the original CSV in `data/raw/`. The whole notebook takes about two minutes, of which Part A takes about ten seconds.
+
+### Part A: preparing the members
 
 - **15,000 members.** Besides the 15 repeated rows, 450 IDs (CW015001–CW015450) are copies of other member records with at most two perturbed attributes. They are removed and the copy-to-member map is kept.
 - **Field meanings checked against the records.** The reference (extraction) date is inferred as 2024-01-01. An end date of 1970-01-01 means no end was recorded: the membership was apparently open. A recorded end is the *first* end, not a confirmed departure. `days_since_last_visit` counts the days without a visit at the end of the observed window (first end or 2024-01-01). Its value 999 is a placeholder recomputed from the dates. The last period is 61 days.
@@ -85,14 +87,20 @@ Group 21: João Frade (20260557), Alfredo Soudo (20260591), and Maria Coutinho (
   - invalid plan days and end dates (two impossible tenures are bounded by the dates).
 
   Doubtful cases are only flagged. Every repair and imputation is logged per member with its original and prepared value.
-- **Revenue.** Zero, negative and missing revenue (18% of members) is treated as unknown, not €0. It is imputed by KNN on the revenue drivers (about 1% median error on hidden values; wider tails in full-time and private-office plans) for later projection. Part B will fit value segments on 12,227 reference members and evaluate projections for the other 2,773. For unknown five-day plans, validation and final imputation both use the mean price level of the two compatible plans.
+- **Revenue.** Zero, negative and missing revenue (18% of members) is treated as unknown, not €0. It is imputed by KNN on the revenue drivers (about 1% median error on hidden values; wider tails in full-time and private-office plans) for later projection. Part B fits the value segments on the 12,227 reference members and places the other 2,773 afterwards. For unknown five-day plans, validation and final imputation both use the mean price level of the two compatible plans.
 - **Three perspectives:**
   - value: log monthly revenue and tenure; alternative adds renewals;
   - behavior: utilization and meeting, event and guest-pass intensity; alternative adds inactivity;
   - support-service needs: five 0/1 flags.
 
   Only the value and behavior matrices are standardised (StandardScaler; the value scaling is learned on the reference set). The service flags stay 0/1. All 15,000 members have complete inputs in every matrix.
-- **First business signals (Section 5).** Before any clustering, the prepared data show 1,453 dormant memberships (open, with more than 90 days without a visit) that keep paying and bring a third of the recorded monthly revenue of open memberships; 27.5% of members with a first end within 90 days; a wave of 1,731 starts in late 2023; and a tenure that is only a lower bound for the 575 members who start on the first day of the data. Part B must reproduce or explain these patterns.
+- **First business signals (Section 5).** Before any clustering, the prepared data show:
+  - 1,453 dormant memberships (apparently open, with more than 90 days without a visit): 63% of the open memberships old enough to be dormant. The export attributes revenue to them up to the reference date, and they hold a third of the summed monthly revenue of the apparently open memberships. Only ACDC's billing can tell whether they still pay, so they are the first group to check;
+  - an early end (a first end within 90 days) for 29.8% of the members followed for at least 90 days;
+  - a wave of 1,731 starts in late 2023;
+  - a tenure that is only a lower bound for the 575 members who start on the first day of the data.
+
+  Part B reproduces these patterns in its segments (see below).
 
 The notebook writes `data/processed/preclustering/Group21_PreClustering_Data.zip` (ignored by Git). It contains:
 
@@ -102,6 +110,25 @@ The notebook writes `data/processed/preclustering/Group21_PreClustering_Data.zip
 - the duplicate map;
 - the repair log, by rule and by member.
 
-[The review of the preparation](review/Group21_PreClustering_Review.md), in Portuguese, records the changes since Deliverable 1, the three review rounds, the business signals added afterwards and the remaining work for Part B. Earlier versions are kept locally: the first draft in `.local/precluster-backup-2026-12-02/` and the reviewed version in `.local/precluster-backup-2026-12-03/`.
+### Part B: segmentation
 
-Tested on 3 December 2026 with Python 3.14.6, pandas 3.1.0, NumPy 2.5.4, scikit-learn 1.9.0, SciPy 1.18.1 and Matplotlib 3.11.2.
+- **Value (Section 13).** K-means and Ward with four segments, fitted on the 12,227 reference members, find the same four spend × tenure segments. K-means is kept because it is far more stable on subsamples (median ARI 0.992 against 0.751). 512 of the 2,765 members with imputed revenue would change segment under another plausible estimate and are flagged.
+- **Behavior (Section 14).** K-means and Ward with four and five inputs, DBSCAN and a self-organizing map are compared. K-means on five inputs with six segments is kept. Its Long absence segment (1,669 members, 87% dormant) holds every dormant membership. DBSCAN finds one dense group and labels the heavy users of the extras as noise.
+- **Support services (Section 15).** Average linkage with the Jaccard distance on the 32 flag combinations, compared with K-means, gives six profiles: one per anchor service plus no support service. The profiles depend on the tie order, so they personalise offers instead of entering the merge.
+- **Merge (Section 16).** The value × behavior combinations are merged by size-weighted Ward. The merge is fitted on the reference members and then frozen. It gives six final segments (R² 0.652; median subsample ARI 0.996), with five and seven kept as documented alternatives.
+- **Final segments (Section 17).** The six segments and their sizes:
+  - Core desk users (5,344);
+  - Short-stay light users (4,838);
+  - Established high spenders (1,596);
+  - Dormant long-standing (1,415);
+  - Guest hosts (1,043);
+  - Event organisers (764).
+
+  Each segment card gives the historical members, the members apparently open on 2024-01-01 and those eligible for the proposed action (2,917 of the 3,837 open members). Holm-corrected tests show the segments differ by country group but not by account type or age. A depth-4 decision tree reproduces them for 89.0% of held-out members.
+- **Answers to the guideline questions (Section 18).** This section ranks the opportunities by priority, starting with a billing check of the 1,453 dormant memberships. It also covers integration challenges and limitations.
+
+Part B writes `data/processed/clustering/Group21_Segments.csv` (ignored by Git). It holds, for each member, the value segment, behavior segment, service profile and final segment, plus the flags the actions use.
+
+[The review of the preparation](review/Group21_PreClustering_Review.md), in Portuguese, records the changes since Deliverable 1, the three review rounds, the business signals added afterwards and the Part B results. Earlier versions are kept locally: the first draft in `.local/precluster-backup-2026-12-02/` and the reviewed version in `.local/precluster-backup-2026-12-03/`.
+
+Tested on 3 December 2026 with Python 3.14.6, pandas 3.1.0, NumPy 2.5.4, scikit-learn 1.9.0, SciPy 1.18.1, Matplotlib 3.11.2 and MiniSom 2.3.6 (added to `requirements.txt` for the self-organizing map). In that run, all 50 code cells executed in order without errors or warnings; Part A's unchanged cells gave the same outputs as the reviewed version, and its processed files are identical.

@@ -1,8 +1,8 @@
 # Revisão da preparação para clustering — Grupo 21
 
-*2 de dezembro de 2026; atualizada a 3 de dezembro de 2026, depois de duas rondas de revisão independente feitas com o Codex, a última das quais deu luz verde à Parte B, e de novo no mesmo dia com os sinais de negócio da §5 (fim da secção 2). A Parte A foi revista e reescrita com o Claude (Anthropic) a partir da primeira versão preparada com o Codex.*
+*2 de dezembro de 2026; atualizada a 3 de dezembro de 2026, depois de duas rondas de revisão independente feitas com o Codex, a última das quais deu luz verde à Parte B, e de novo no mesmo dia com os sinais de negócio da §5 (fim da secção 2). A Parte A foi revista e reescrita com o Claude (Anthropic) a partir da primeira versão preparada com o Codex. Ao fim do dia foi acrescentada a Parte B (secção 10), implementada com o Claude a partir do plano acordado com o Codex.*
 
-Este documento explica o que mudou na Parte A (preparação) do notebook [Group21_Clustering_Code.ipynb](../notebooks/Group21_Clustering_Code.ipynb), porquê, e o que falta fazer na Parte B (clustering). Todos os números vêm dos outputs do notebook executado; a secção indicada entre parênteses (§) é a do notebook. As versões anteriores estão guardadas em `.local/`:
+Este documento explica o que mudou na Parte A (preparação) do notebook [Group21_Clustering_Code.ipynb](../notebooks/Group21_Clustering_Code.ipynb), porquê, e o que a Parte B (clustering) encontrou (secção 10). Todos os números vêm dos outputs do notebook executado; a secção indicada entre parênteses (§) é a do notebook. As versões anteriores estão guardadas em `.local/`:
 
 - a primeira versão (Codex), em `precluster-backup-2026-12-02/`;
 - a versão que o Codex reviu, em `precluster-backup-2026-12-03/`.
@@ -26,7 +26,14 @@ Este documento explica o que mudou na Parte A (preparação) do notebook [Group2
   - serviços de apoio: cinco flags 0/1.
 
   Todos os 15.000 membros têm um vetor completo em cada matriz. Na primeira versão, só 11.634 tinham ao mesmo tempo a perspetiva económica e a comportamental.
-- **Primeiros sinais de negócio (§5).** Antes de qualquer clustering, os dados preparados mostram 1.453 membros adormecidos que continuam a pagar (um terço da receita mensal registada dos contratos abertos), 27,5% de fins precoces, uma onda de 1.731 entradas no fim de 2023 e uma antiguidade que é só um limite inferior para os 575 membros que começam no primeiro dia dos dados. Ver o fim da secção 2.
+- **Primeiros sinais de negócio (§5).** Antes de qualquer clustering, os dados preparados mostram:
+  - 1.453 contratos adormecidos, a quem o export atribui receita até à data de referência (um terço da soma das receitas mensais dos contratos aparentemente abertos); só a faturação da ACDC diz se pagam;
+  - 29,8% de fins precoces entre os membros com pelo menos 90 dias de seguimento;
+  - uma onda de 1.731 entradas no fim de 2023;
+  - uma antiguidade que é só um limite inferior para os 575 membros que começam no primeiro dia dos dados.
+
+  Ver o fim da secção 2.
+- **Parte B (secção 10).** Seis segmentos finais, que resultam da fusão de quatro segmentos de valor com seis de comportamento: Core desk users (5.344), Short-stay light users (4.838), Established high spenders (1.596), Dormant long-standing (1.415), Guest hosts (1.043) e Event organisers (764). Os perfis de serviços personalizam as ofertas dentro de cada segmento.
 
 ## 2. Revisões do Codex e acrescentos (3 de dezembro)
 
@@ -107,7 +114,7 @@ Depois da terceira ronda, comparámos a Parte A com o notebook de EDA de outro g
 
 Duas definições: um membro **adormecido** tem o contrato aberto a 2024-01-01 e mais de 90 dias sem visitas; um **fim precoce** é um primeiro fim registado nos primeiros 90 dias. O que a §5 mostra:
 
-- **Adormecidos que continuam a pagar.** São 1.453, 38% dos contratos abertos, com uma mediana de 191 dias sem visitas: 63% dos full time abertos, 60% dos dedicated desk abertos e nenhum em hot desk ou private office. A receita registada cobre 23–27 meses do preço do plano, contra 19–21 meses até à última visita. Juntos valem um terço da receita mensal registada dos contratos abertos. Isto reforça também a leitura do 1970 como contrato aberto.
+- **Adormecidos.** São 1.453, com uma mediana de 191 dias sem visitas. A receita registada cobre 23–27 meses do preço do plano, contra 19–21 meses até à última visita: o export atribui-lhes receita até à data de referência. Juntos valem um terço da soma das receitas mensais dos contratos aparentemente abertos. *(Redação corrigida depois da ronda 2 da Parte B; ver abaixo.)*
 - **O plano não é o segmento.** O dedicated desk tem um terço de adormecidos (utilização mediana de 0,02) e, entre os restantes, os utilizadores mais intensivos (0,83). O full time é mais barato do que o dedicated desk (€313 contra €407 por mês) e muito menos usado: 1,6 visitas por semana para 5 dias pagos. O private office tem a utilização mais baixa (0,15) e nenhum adormecido.
 - **Fins precoces e recém-chegados.** 27,5% dos membros têm um fim precoce, e no hot desk são 45%; 87% dos contratos de hot desk ainda abertos começaram no fim de 2023. As entradas caíram de 487–646 por mês em fevereiro–dezembro de 2021 para 139–225 nos primeiros nove meses de 2023, e de outubro de 2022 a novembro de 2023 houve mais fins do que entradas em todos os meses. Em outubro–dezembro de 2023 entraram 1.731 membros (11,5%), 89% ainda abertos. Por isso a antiguidade curta tem dois significados: dos 5.911 membros com menos de 3 meses, 73% têm um fim registado e 1.536 estão abertos, todos da onda do fim de 2023.
 - **Antiguidade censurada.** 575 contratos começam a 1 de janeiro de 2021, o primeiro dia dos dados; nenhum outro dia desse mês tem mais de 39. A antiguidade destes membros é um limite inferior: pelo menos 36 meses para os 92% que continuam abertos.
@@ -116,6 +123,18 @@ Duas definições: um membro **adormecido** tem o contrato aberto a 2024-01-01 e
 Nenhum destes sinais é um resultado de clustering: são padrões que os segmentos da Parte B têm de reproduzir ou explicar.
 
 **Verificação.** O notebook tem agora 57 células (24 de código) e corre sem erros nem avisos em cerca de 9 segundos. Os 20 blocos de código que já existiam dão exatamente os mesmos outputs e as 10 tabelas do ZIP são idênticas byte a byte, portanto nenhuma decisão das rondas anteriores mudou. O Codex ainda não reviu estes acrescentos: seguem na próxima ronda, com a estratégia da Parte B.
+
+### Correções de redação depois da ronda 2 da Parte B (3 de dezembro)
+
+O Codex reviu estes sinais na estratégia da Parte B e aprovou cinco correções. Mudam só textos e bases de cálculo da §5 e da §12; os dados e as matrizes não mudam.
+
+- **Adormecidos, sem "continuam a pagar".** Medimos a dormência só nos contratos abertos com mais de 90 dias desde o início, os únicos que a podem ter: são 2.292 (com inatividade conhecida) e 1.453 estão adormecidos (63%). Por plano: 82% em full time, 75% em flex, 67% em dedicated desk e nenhum dos 90 hot desk nem dos 252 private office. Os 38% sobre todos os abertos ficam diluídos por quem entrou há menos de 90 dias. O export atribui-lhes receita até à data de referência, mas só a faturação diz se pagam. Os fins registados quase nunca vêm depois de uma ausência longa (47 de 10.988, mediana de 10 dias entre a última visita e o fim). Há duas leituras: quem deixa de vir raramente cancela, ou parte destes contratos acabou sem fim registado. A assimetria justifica cruzar os 1.453 com contratos, faturas e recebimentos, mas não permite estimar quantos fins se perderam.
+- **Fins precoces com seguimento de pelo menos 90 dias:** 3.963 de 13.292 (29,8%); hot desk 49,7%, flex 29,9%, full time 18,1%. Os 27,5% sobre toda a base incluem quem ainda não teve tempo para um fim precoce.
+- **País: planos, não preços.** Nos cinco planos conhecidos e com receita registada, a mediana é €192 em Portugal (8.362 membros) e €280 nos seis países nomeados (3.167). Com a mistura de planos de Portugal, a destes passa a €210, e dentro de cada plano pagam entre 1% menos e 8% mais.
+- **Os 575 inícios a 1/1/2021:** truncamento no início dos dados ou registo em lote; a ordem real entre eles é desconhecida. Sai a frase "Tenure still ranks members correctly".
+- **§12:** os sinais acima e o plano da Parte B acordado na ronda 2.
+
+**Verificação.** Mudaram 4 blocos de código (§5: tabela dos planos, receita dos adormecidos, datas de início, país) e os respetivos textos. Os outros 20 blocos dão exatamente os mesmos outputs e as 10 tabelas do ZIP são idênticas byte a byte.
 
 ## 3. O que mudou face à Entrega 1 e à primeira versão
 
@@ -232,11 +251,13 @@ A Parte A responde a cada um (§2, §6, §7, §8; os gráficos mantêm o estilo 
 
 ## 7. O que falta: Parte B (clustering)
 
+*Atualização de 3 de dezembro: a Parte B está feita (secção 10). Este era o plano inicial. O plano seguido é o que foi acordado com o Codex na ronda 2, no fim da §12 do notebook.*
+
 O enunciado pede pelo menos dois algoritmos por perspetiva e uma solução final integrada. A entrega é a 3 de janeiro de 2027: 55 pontos para o relatório e 5 para o notebook.
 
 | Perspetiva | Matrizes | Algoritmos | Notas |
 |---|---|---|---|
-| Valor | `X_value` (2 inputs); `X_value_alt` (+ renovações) | K-means e hierárquico Ward (Lab 10); GMM opcional (Lab 12) | Ajustar nos 12.227 de referência e colocar os 2.773 depois |
+| Valor | `X_value` (2 inputs); `X_value_alt` (+ renovações) | K-means (Lab 09) e hierárquico Ward (Lab 08); GMM opcional (Lab 12) | Ajustar nos 12.227 de referência e colocar os 2.773 depois |
 | Comportamento | `X_behavior` (4 inputs); `X_behavior_alt` (+ inatividade) | K-means e DBSCAN/HDBSCAN ou mean shift (Labs 11–12) | As três intensidades têm 66–88% de zeros, o que justifica comparar com um método de densidade |
 | Serviços de apoio | `X_services` (5 binárias) | K-means em 0/1 ponderado pela frequência dos padrões; hierárquico com Jaccard e average linkage | Só 32 padrões possíveis; Ward e GMM pressupõem variáveis contínuas |
 
@@ -276,14 +297,14 @@ Passos:
 
 - O enunciado (§6.3) permite ferramentas de IA, mas exige um anexo *AI Usage Statement* com as ferramentas usadas e a forma como foram usadas. Neste trabalho foram usados:
   - o OpenAI Codex, para a primeira versão da preparação e para duas rondas de revisão independente, a 3 de dezembro;
-  - o Claude, para a auditoria dos dados, a reescrita da Parte A e a aplicação das revisões.
+  - o Claude, para a auditoria dos dados, a reescrita da Parte A, a aplicação das revisões e a implementação e escrita da Parte B.
 
-  O fim da §12 do notebook tem uma nota sobre isto.
+  O fim da §12 e o fim da §18 do notebook têm notas sobre isto.
 - O grupo é responsável pelas decisões. Antes da Parte B, convém que cada elemento leia as §2–§6 do notebook e consiga explicar as hipóteses da secção 6 deste documento.
 
 ## 9. Ficheiros
 
-- `notebooks/Group21_Clustering_Code.ipynb`: a Parte A, executada (57 células, sem erros nem avisos). Corre a partir da raiz do repositório ou de `notebooks/` em cerca de 10 segundos, e as tabelas exportadas são idênticas byte a byte nas duas formas.
+- `notebooks/Group21_Clustering_Code.ipynb`: as Partes A e B, executadas (131 células, 50 de código, sem erros nem avisos). Corre a partir da raiz do repositório ou de `notebooks/` em cerca de 100 segundos (a Parte A em cerca de 10), e os ficheiros exportados são idênticos byte a byte nas duas formas.
 - `data/processed/preclustering/Group21_PreClustering_Data.zip` (ignorado pelo Git), com 10 tabelas:
   - `member_table`;
   - `matrix_value` e `matrix_value_with_renewals`;
@@ -292,7 +313,52 @@ Passos:
   - `scaling_parameters`;
   - `duplicate_copies`;
   - `repair_log` e `repair_log_by_member`.
-- `README.md`: a secção *Deliverable 2 preparation* foi atualizada. `requirements.txt`: foi acrescentado `scipy`.
+- `data/processed/clustering/Group21_Segments.csv` (ignorado pelo Git): para cada membro, o segmento de valor, o de comportamento, o perfil de serviços e o segmento final, com as flags usadas nas ações (referência de valor, colocação sensível, aberto em 2024-01-01, adormecido, elegível).
+- `README.md`: a secção *Deliverable 2: clustering* descreve as Partes A e B. `requirements.txt`: foram acrescentados `scipy` e, para o SOM, `minisom==2.3.6`.
 - `.local/precluster-backup-2026-12-02/`: a primeira versão do notebook, do ZIP e do README.
 - `.local/precluster-backup-2026-12-03/`: a versão revista pelo Codex (notebook, ZIP, README e a revisão de 2 de dezembro).
 - `review/Group21_PreClustering_Prompt.md`: o pedido de revisão original, sem alterações.
+
+## 10. Parte B: o que foi feito e o que encontrou (3 de dezembro)
+
+A Parte B (§13–§18 do notebook) segue o plano acordado com o Codex na ronda 2 (fim da §12). O notebook tem agora 131 células (50 de código) e corre de ponta a ponta sem erros nem avisos em cerca de 100 segundos. Os blocos de código da Parte A que não mudaram dão exatamente os mesmos outputs, e as 10 tabelas do ZIP continuam idênticas byte a byte. Todos os números abaixo vêm dos outputs do notebook.
+
+| Perspetiva | Métodos comparados | Escolha | Porquê |
+|---|---|---|---|
+| Valor (§13) | K-means e Ward, k de 2 a 8 | K-means, k = 4 | Tirando k = 2, a silhouette e a concordância entre métodos são máximas em k = 4 (ARI 0,778). O K-means é muito mais estável em subamostras (ARI mediano 0,992, contra 0,751 do Ward) |
+| Comportamento (§14) | K-means e Ward com 4 e 5 inputs, DBSCAN, SOM | K-means, 5 inputs, k = 6 | É o menor k em que o K-means isola quem deixou de vir: um segmento de 1.669 membros, 87% adormecidos, que contém os 1.453 adormecidos. É estável (0,995). O DBSCAN encontra um só grupo denso e chama ruído aos utilizadores intensivos |
+| Serviços (§15) | Average linkage com Jaccard; K-means | Average linkage, só como descrição | Seis perfis, cada um ancorado num serviço. Dependem da ordem dos empates (ARI mediano 0,71), por isso ficam fora da fusão |
+| Fusão (§16) | Ward ponderado pela dimensão; sem pesos; ajustado em todos os membros; três perspetivas | Ward ponderado, valor × comportamento | Seis segmentos com R² 0,652, iguais sem pesos e com o ajuste em todos os membros (ARI 1,000), e estáveis em subamostras (0,996) |
+
+**Os seis segmentos finais (§17)**
+
+| Segmento | Membros | Retrato | Ação proposta | Alcançáveis agora |
+|---|---|---|---|---|
+| Core desk users | 5.344 | Uso diário (utilização 0,81), sobretudo flex e hot desk, €190/mês | Passar a flex os membros hot desk que usam pelo menos 90% dos seus dois dias por semana | 136 de 955 abertos |
+| Short-stay light users | 4.838 | 1,9 meses e utilização 0,31; 94% dos seguidos 90 dias acabaram nesse prazo | Onboarding nos primeiros 90 dias, por regra, para os 1.528 recém-chegados de todos os segmentos | 594 de 686 abertos |
+| Established high spenders | 1.596 | €436/mês durante 28,5 meses; sobretudo dedicated desk e private office | Prioridade na renovação e gestor de conta | 486 abertos |
+| Dormant long-standing | 1.415 | 98% aparentemente abertos, mediana de 193 dias sem visita | Verificar contratos, faturas e recebimentos dos 1.453 adormecidos; depois, teste de reativação ou plano de correio e arrumação | 1.364, mais 89 adormecidos em Short-stay light users |
+| Guest hosts | 1.043 | 2,8 passes de convidado e 4,2 h de salas de reunião por mês, €381/mês | Pacote de anfitrião (passes com horas de sala) | 218 abertos |
+| Event organisers | 764 | O maior gasto (€570/mês), com 5,4 h de espaço de eventos por mês | Pacote de eventos com reserva antecipada | 119 abertos |
+
+Dos 3.837 membros aparentemente abertos, 2.917 cumprem a regra da ação do seu segmento.
+
+**Decisões que o grupo tem de saber defender**
+
+- **Seis segmentos e não cinco.** A árvore da fusão, sozinha, sugere cinco, porque o maior salto de custo é o de cinco para quatro. Ficámos com seis porque a passagem de seis para cinco juntaria Guest hosts e Established high spenders, que pedem ofertas diferentes. Com sete, os Core desk users dividir-se-iam em dois grupos cujos membros abertos são sobretudo recém-chegados da onda do fim de 2023 (294 de 458 e 467 de 497); a divisão não muda o que a ACDC lhes oferece.
+- **Comportamento com k = 6, apesar de uma silhouette mais baixa** (0,385, contra 0,452 em k = 4): é o menor k que separa os adormecidos. Com quatro inputs, os adormecidos ficam num segmento de 6.179 membros, só 23,5% deles adormecidos.
+- **É a regra, e não o segmento, que decide quem contactar.** A verificação da faturação abrange os 1.453 adormecidos, incluindo os 89 que estão em Short-stay light users. O onboarding abrange os 1.528 que entraram há menos de 90 dias, em qualquer segmento.
+- **Os 94% de fins precoces dos Short-stay light users são em parte construídos**, porque a antiguidade é um input. A evidência independente é a da Parte A: 29,8% de todos os membros seguidos 90 dias.
+- **Os testes estatísticos usam só descritores que ficaram fora do modelo**, fixados antes de ver os segmentos e com correção de Holm. Só o grupo de país difere (V de Cramér 0,156); o tipo de conta e a idade não. Testar os inputs seria circular.
+- **A colocação de 512 membros com receita imputada (18,5%) é frágil:** mudariam de segmento de valor com outra estimativa plausível. Ficam assinalados no ficheiro dos segmentos.
+
+**O que a Parte B acrescenta aos sinais da Parte A**
+
+- **55% dos Dormant long-standing usam tratamento de correio e 30% arrumação**, serviços que não exigem visitas. Um contrato mantido para ter morada comercial ou guardar coisas explicaria um contrato aberto sem visitas, e a verificação da faturação pode confirmá-lo. Se se confirmar, um plano de correio e arrumação sem secretária serve-lhes melhor do que uma oferta de reativação.
+- **Há dois tipos de Guest hosts** (mapa SOM, §14.6). Os 425 da metade esquerda do mapa vêm pouco (utilização 0,35), mas usam 7,3 h de salas e 3,5 passes por mês. Os 614 da metade direita usam a secretária (0,78) e recebem menos convidados (2,2 passes por mês).
+- **O espaço de comportamento é um contínuo** (DBSCAN): as fronteiras entre segmentos são convenções. Isto explica as silhouettes moderadas e as diferenças entre K-means e Ward.
+- **O país descreve os segmentos.** Os membros dos seis países estrangeiros nomeados são 45,0% dos Established high spenders, contra 17,5–22,5% dos Core desk users e dos Short-stay light users.
+
+**Correção de numeração.** Segundo os nomes dos ficheiros dos labs, o Lab 08 é o do clustering hierárquico e o Lab 09 o do K-means. A célula 0, as §13 e §15 e a tabela da secção 7 usam agora esta numeração.
+
+**Por rever.** O Codex ainda não reviu os resultados da Parte B. Seguem numa ronda própria (TXT), com os cartões dos segmentos e as ações.
