@@ -92,6 +92,7 @@ Group 21: João Frade (20260557), Alfredo Soudo (20260591), and Maria Coutinho (
   - support-service needs: five 0/1 flags.
 
   Only the value and behavior matrices are standardised (StandardScaler; the value scaling is learned on the reference set). The service flags stay 0/1. All 15,000 members have complete inputs in every matrix.
+- **First business signals (Section 5).** Before any clustering, the prepared data show 1,453 dormant memberships (open, with more than 90 days without a visit) that keep paying and bring a third of the recorded monthly revenue of open memberships; 27.5% of members with a first end within 90 days; a wave of 1,731 starts in late 2023; and a tenure that is only a lower bound for the 575 members who start on the first day of the data. Part B must reproduce or explain these patterns.
 
 The notebook writes `data/processed/preclustering/Group21_PreClustering_Data.zip` (ignored by Git). It contains:
 
@@ -101,6 +102,6 @@ The notebook writes `data/processed/preclustering/Group21_PreClustering_Data.zip
 - the duplicate map;
 - the repair log, by rule and by member.
 
-[The review of the preparation](review/Group21_PreClustering_Review.md), in Portuguese, records the changes since Deliverable 1, the three review rounds and the remaining work for Part B. Earlier versions are kept locally: the first draft in `.local/precluster-backup-2026-12-02/` and the reviewed version in `.local/precluster-backup-2026-12-03/`.
+[The review of the preparation](review/Group21_PreClustering_Review.md), in Portuguese, records the changes since Deliverable 1, the three review rounds, the business signals added afterwards and the remaining work for Part B. Earlier versions are kept locally: the first draft in `.local/precluster-backup-2026-12-02/` and the reviewed version in `.local/precluster-backup-2026-12-03/`.
 
 Tested on 3 December 2026 with Python 3.14.6, pandas 3.1.0, NumPy 2.5.4, scikit-learn 1.9.0, SciPy 1.18.1 and Matplotlib 3.11.2.

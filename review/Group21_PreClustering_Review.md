@@ -1,6 +1,6 @@
 # Revisão da preparação para clustering — Grupo 21
 
-*2 de dezembro de 2026; atualizada a 3 de dezembro de 2026, depois de duas rondas de revisão independente feitas com o Codex, a última das quais deu luz verde à Parte B. A Parte A foi revista e reescrita com o Claude (Anthropic) a partir da primeira versão preparada com o Codex. Nada foi enviado para o Git: sem commit nem push.*
+*2 de dezembro de 2026; atualizada a 3 de dezembro de 2026, depois de duas rondas de revisão independente feitas com o Codex, a última das quais deu luz verde à Parte B, e de novo no mesmo dia com os sinais de negócio da §5 (fim da secção 2). A Parte A foi revista e reescrita com o Claude (Anthropic) a partir da primeira versão preparada com o Codex.*
 
 Este documento explica o que mudou na Parte A (preparação) do notebook [Group21_Clustering_Code.ipynb](../notebooks/Group21_Clustering_Code.ipynb), porquê, e o que falta fazer na Parte B (clustering). Todos os números vêm dos outputs do notebook executado; a secção indicada entre parênteses (§) é a do notebook. As versões anteriores estão guardadas em `.local/`:
 
@@ -26,8 +26,9 @@ Este documento explica o que mudou na Parte A (preparação) do notebook [Group2
   - serviços de apoio: cinco flags 0/1.
 
   Todos os 15.000 membros têm um vetor completo em cada matriz. Na primeira versão, só 11.634 tinham ao mesmo tempo a perspetiva económica e a comportamental.
+- **Primeiros sinais de negócio (§5).** Antes de qualquer clustering, os dados preparados mostram 1.453 membros adormecidos que continuam a pagar (um terço da receita mensal registada dos contratos abertos), 27,5% de fins precoces, uma onda de 1.731 entradas no fim de 2023 e uma antiguidade que é só um limite inferior para os 575 membros que começam no primeiro dia dos dados. Ver o fim da secção 2.
 
-## 2. Revisões do Codex (3 de dezembro)
+## 2. Revisões do Codex e acrescentos (3 de dezembro)
 
 ### Segunda revisão: o que mudou
 
@@ -95,6 +96,26 @@ A nova regra mudou alguns outputs. O conjunto de referência (12.227), as suas e
 | Vetores de valor partilhados (após imputação / após winsorização) | 982 / 1.107 | 1.008 / 1.136 |
 
 Acrescentámos ainda uma medida à §10: a parte da variância de cada input explicada pelo plano (η²). O plano explica 67% da variância do log da receita mensal e 36% da da antiguidade, mas quase nada dos inputs de comportamento (η² ≤ 0,04). Os segmentos de valor vão, portanto, seguir em parte os planos; a Parte B tem de mostrar o que acrescentam (antiguidade e gasto em serviços).
+
+### Depois da luz verde: sinais de negócio antes do clustering
+
+Depois da terceira ronda, comparámos a Parte A com o notebook de EDA de outro grupo que teve nota máxima na Entrega 1, com o mesmo dataset. Serviu só de referência de forma e de leitura de negócio: não copiámos texto nem código, e cada número novo vem do nosso código, sobre os dados já preparados. Esse notebook tira mais conclusões para a ACDC e explica melhor cada decisão; a nossa preparação é mais sólida nos dados (as 450 cópias, a imputação validada, os segmentos de valor ajustados só na receita registada). Juntámos as duas coisas sem mexer no pipeline:
+
+- **Topo do notebook:** um índice das 12 secções e, na tabela "Entrega 1 → agora", uma coluna com o risco que cada decisão antiga trazia para o clustering (por exemplo, um falso segmento de "valor baixo" com cerca de 1.700 membros de receita zero).
+- **§5:** a tabela de variáveis ganhou uma coluna com o papel de cada uma na Parte B, e há uma subsecção nova, *Business signals before clustering*, com quatro blocos de código, um gráfico mensal de entradas e fins, e três leituras. Usa só valores registados: a receita dos 12.227 membros de referência, sem os 42 membros de inatividade desconhecida.
+- **§12:** um bloco com o que os dados já dizem à ACDC e três acrescentos ao plano da Parte B (secção 7 abaixo).
+
+Duas definições: um membro **adormecido** tem o contrato aberto a 2024-01-01 e mais de 90 dias sem visitas; um **fim precoce** é um primeiro fim registado nos primeiros 90 dias. O que a §5 mostra:
+
+- **Adormecidos que continuam a pagar.** São 1.453, 38% dos contratos abertos, com uma mediana de 191 dias sem visitas: 63% dos full time abertos, 60% dos dedicated desk abertos e nenhum em hot desk ou private office. A receita registada cobre 23–27 meses do preço do plano, contra 19–21 meses até à última visita. Juntos valem um terço da receita mensal registada dos contratos abertos. Isto reforça também a leitura do 1970 como contrato aberto.
+- **O plano não é o segmento.** O dedicated desk tem um terço de adormecidos (utilização mediana de 0,02) e, entre os restantes, os utilizadores mais intensivos (0,83). O full time é mais barato do que o dedicated desk (€313 contra €407 por mês) e muito menos usado: 1,6 visitas por semana para 5 dias pagos. O private office tem a utilização mais baixa (0,15) e nenhum adormecido.
+- **Fins precoces e recém-chegados.** 27,5% dos membros têm um fim precoce, e no hot desk são 45%; 87% dos contratos de hot desk ainda abertos começaram no fim de 2023. As entradas caíram de 487–646 por mês em fevereiro–dezembro de 2021 para 139–225 nos primeiros nove meses de 2023, e de outubro de 2022 a novembro de 2023 houve mais fins do que entradas em todos os meses. Em outubro–dezembro de 2023 entraram 1.731 membros (11,5%), 89% ainda abertos. Por isso a antiguidade curta tem dois significados: dos 5.911 membros com menos de 3 meses, 73% têm um fim registado e 1.536 estão abertos, todos da onda do fim de 2023.
+- **Antiguidade censurada.** 575 contratos começam a 1 de janeiro de 2021, o primeiro dia dos dados; nenhum outro dia desse mês tem mais de 39. A antiguidade destes membros é um limite inferior: pelo menos 36 meses para os 92% que continuam abertos.
+- **País** (onde o membro ou a sua empresa está sediado). Nos seis países estrangeiros identificados, 40–46% dos membros estão nos três planos mais caros, contra 26% em Portugal, e a receita mensal mediana é de €251–295, contra €193. O país descreve os segmentos, mas não entra na distância.
+
+Nenhum destes sinais é um resultado de clustering: são padrões que os segmentos da Parte B têm de reproduzir ou explicar.
+
+**Verificação.** O notebook tem agora 57 células (24 de código) e corre sem erros nem avisos em cerca de 9 segundos. Os 20 blocos de código que já existiam dão exatamente os mesmos outputs e as 10 tabelas do ZIP são idênticas byte a byte, portanto nenhuma decisão das rondas anteriores mudou. O Codex ainda não reviu estes acrescentos: seguem na próxima ronda, com a estratégia da Parte B.
 
 ## 3. O que mudou face à Entrega 1 e à primeira versão
 
@@ -227,12 +248,13 @@ Passos:
    - Reportar a cobertura e a parte de receita imputada em cada segmento.
    - Comparar com um ajuste nos 15.000 (ARI e tabelas de transição nos mesmos IDs).
    - Repetir sem as 83 correções de cêntimos e sem os membros que pagam mais de 4× o preço do plano.
-   - Ler a antiguidade dos 3.837 contratos aparentemente abertos como antiguidade até à data, porque o contrato ainda não acabou.
+   - Ler a antiguidade dos 3.837 contratos aparentemente abertos como antiguidade até à data, porque o contrato ainda não acabou, e a dos 575 que começam no primeiro dia dos dados como um limite inferior.
+   - Perfilar os membros com antiguidade curta por estado: os fins precoces e os recém-chegados do fim de 2023 pedem ações diferentes.
    - Nos perfis, mostrar a receita registada e a estimada em separado, e manter "valor indeterminado" quando os cenários discordam.
 2. **Comportamento:**
    - K-means e um método de densidade respondem a perguntas complementares.
    - Reportar a fração de ruído do DBSCAN e a sua composição por plano e tipo de conta. Os outliers não se retiram automaticamente, e o DBSCAN não serve de filtro universal antes de comparar os métodos.
-   - Testar a inatividade à parte, em particular nos 3.837 aparentemente abertos.
+   - Testar a inatividade à parte, em particular nos 3.837 aparentemente abertos, onde identifica os 1.453 adormecidos da §5, e mostrar a percentagem de adormecidos em cada perfil.
    - Repetir sem os 159 membros com `last_period_above_total_by_3plus` e com as horas de reunião sem conversão.
 3. **Serviços:**
    - Usar a distância de Jaccard definida para perfis vazios: 0 entre dois vazios e 1 entre um vazio e um não vazio.
@@ -261,7 +283,7 @@ Passos:
 
 ## 9. Ficheiros
 
-- `notebooks/Group21_Clustering_Code.ipynb`: a Parte A, executada (49 células, sem erros nem avisos). Corre a partir da raiz do repositório ou de `notebooks/` em cerca de 10 segundos, e as tabelas exportadas são idênticas byte a byte nas duas formas.
+- `notebooks/Group21_Clustering_Code.ipynb`: a Parte A, executada (57 células, sem erros nem avisos). Corre a partir da raiz do repositório ou de `notebooks/` em cerca de 10 segundos, e as tabelas exportadas são idênticas byte a byte nas duas formas.
 - `data/processed/preclustering/Group21_PreClustering_Data.zip` (ignorado pelo Git), com 10 tabelas:
   - `member_table`;
   - `matrix_value` e `matrix_value_with_renewals`;
