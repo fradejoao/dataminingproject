@@ -1,6 +1,6 @@
 # Revisão da preparação para clustering — Grupo 21
 
-*2 de dezembro de 2026; atualizada a 3 de dezembro de 2026, depois de duas rondas de revisão independente feitas com o Codex, a última das quais deu luz verde à Parte B, e de novo no mesmo dia com os sinais de negócio da §5 (fim da secção 2). A Parte A foi revista e reescrita com o Claude (Anthropic) a partir da primeira versão preparada com o Codex. Ao fim do dia foi acrescentada a Parte B (secção 10), implementada com o Claude a partir do plano acordado com o Codex. A 4 de dezembro, o Codex reviu os resultados da Parte B; as correções estão na secção 11.*
+*2 de dezembro de 2026; atualizada a 3 de dezembro de 2026, depois de duas rondas de revisão independente feitas com o Codex, a última das quais deu luz verde à Parte B, e de novo no mesmo dia com os sinais de negócio da §5 (fim da secção 2). A Parte A foi revista e reescrita com o Claude (Anthropic) a partir da primeira versão preparada com o Codex. Ao fim do dia foi acrescentada a Parte B (secção 10), implementada com o Claude a partir do plano acordado com o Codex. A 4 de dezembro, o Codex reviu os resultados da Parte B; as correções estão na secção 11. A 14 de dezembro, uma revisão de fecho do conteúdo, feita com um modelo mais antigo do Codex e verificada ponto a ponto, deu os ajustes da secção 12. No mesmo dia, uma prova de esforço do mesmo modelo, juntada ao nosso próprio levantamento das famílias de clustering, das técnicas fora da matéria e da simplicidade do código, deu os acrescentos da secção 13. Uma verificação final dessas alterações, também a 14 de dezembro, deu os acertos da secção 14.*
 
 Este documento explica o que mudou na Parte A (preparação) do notebook [Group21_Clustering_Code.ipynb](../notebooks/Group21_Clustering_Code.ipynb), porquê, e o que a Parte B (clustering) encontrou (secção 10). Todos os números vêm dos outputs do notebook executado; a secção indicada entre parênteses (§) é a do notebook. As versões anteriores estão guardadas em `.local/`:
 
@@ -27,13 +27,13 @@ Este documento explica o que mudou na Parte A (preparação) do notebook [Group2
 
   Todos os 15.000 membros têm um vetor completo em cada matriz. Na primeira versão, só 11.634 tinham ao mesmo tempo a perspetiva económica e a comportamental.
 - **Primeiros sinais de negócio (§5).** Antes de qualquer clustering, os dados preparados mostram:
-  - 1.453 contratos adormecidos, a quem o export atribui receita até à data de referência (um terço da soma das receitas mensais dos contratos aparentemente abertos); só a faturação da ACDC diz se pagam;
+  - 1.453 contratos adormecidos (mais de 90 dias registados desde o último swipe; a data concorda em 1.439 e é uma verificação independente em 1.249), a quem o export atribui receita até à data de referência (um terço da soma das receitas mensais dos contratos aparentemente abertos com receita registada). Em 215, a contagem de visitas do último período também não mostra visitas; nos outros 1.238 mostra entre uma e cinco (secção 12). Só a faturação e os registos de acesso da ACDC dizem se pagam e se vêm;
   - 29,8% de fins precoces entre os membros com pelo menos 90 dias de seguimento;
   - uma onda de 1.731 entradas no fim de 2023;
   - uma antiguidade que é só um limite inferior para os 575 membros que começam no primeiro dia dos dados.
 
   Ver o fim da secção 2.
-- **Parte B (secção 10).** Seis segmentos finais, que resultam da fusão de quatro segmentos de valor com seis de comportamento: Core desk users (5.344), Short-stay light users (4.838), Established high spenders (1.596), Dormant long-standing (1.415), Guest hosts (1.043) e Event organisers (764). Os perfis de serviços personalizam as ofertas dentro de cada segmento. O Codex reviu estes resultados a 4 de dezembro (secção 11).
+- **Parte B (secção 10).** Seis segmentos finais, que resultam da fusão de quatro segmentos de valor com seis de comportamento: Core desk users (5.344), Short-stay light users (4.838), Established high spenders (1.596), Dormant long-standing (1.415), Guest hosts (1.043) e Event organisers (764). Os perfis de serviços personalizam as ofertas dentro de cada segmento. O Codex reviu estes resultados a 4 de dezembro (secção 11), e a revisão de fecho de 14 de dezembro confirmou-os com ajustes (secção 12). Uma prova de esforço no mesmo dia (secção 13) acrescentou as famílias de clustering que faltavam e a comparação com o K-means direto, sem mudar os segmentos, e a verificação final (secção 14) confirmou-a com acertos de redação.
 
 ## 2. Revisões do Codex e acrescentos (3 de dezembro)
 
@@ -112,9 +112,9 @@ Depois da terceira ronda, comparámos a Parte A com o notebook de EDA de outro g
 - **§5:** a tabela de variáveis ganhou uma coluna com o papel de cada uma na Parte B, e há uma subsecção nova, *Business signals before clustering*, com quatro blocos de código, um gráfico mensal de entradas e fins, e três leituras. Usa só valores registados: a receita dos 12.227 membros de referência, sem os 42 membros de inatividade desconhecida.
 - **§12:** um bloco com o que os dados já dizem à ACDC e três acrescentos ao plano da Parte B (secção 7 abaixo).
 
-Duas definições: um membro **adormecido** tem o contrato aberto a 2024-01-01 e mais de 90 dias sem visitas; um **fim precoce** é um primeiro fim registado nos primeiros 90 dias. O que a §5 mostra:
+Duas definições: um membro **adormecido** tem o contrato aberto a 2024-01-01 e regista mais de 90 dias desde o último swipe (a secção 12 explica porque é que a definição fala do swipe e não de visitas); um **fim precoce** é um primeiro fim registado nos primeiros 90 dias. O que a §5 mostra:
 
-- **Adormecidos.** São 1.453, com uma mediana de 191 dias sem visitas. A receita registada cobre 23–27 meses do preço do plano, contra 19–21 meses até à última visita: o export atribui-lhes receita até à data de referência. Juntos valem um terço da soma das receitas mensais dos contratos aparentemente abertos. *(Redação corrigida depois da ronda 2 da Parte B; ver abaixo.)*
+- **Adormecidos.** São 1.453, com o último swipe há uma mediana de 191 dias. A receita registada cobre 23–27 meses do preço do plano, contra 19–21 meses até à última visita: o export atribui-lhes receita até à data de referência. Juntos valem um terço da soma das receitas mensais dos contratos aparentemente abertos. *(Redação corrigida depois da ronda 2 da Parte B; ver abaixo.)*
 - **O plano não é o segmento.** O dedicated desk tem um terço de adormecidos (utilização mediana de 0,02) e, entre os restantes, os utilizadores mais intensivos (0,83). O full time é mais barato do que o dedicated desk (€313 contra €407 por mês) e muito menos usado: 1,6 visitas por semana para 5 dias pagos. O private office tem a utilização mais baixa (0,15) e nenhum adormecido.
 - **Fins precoces e recém-chegados.** 27,5% dos membros têm um fim precoce, e no hot desk são 45%; 87% dos contratos de hot desk ainda abertos começaram no fim de 2023. As entradas caíram de 487–646 por mês em fevereiro–dezembro de 2021 para 139–225 nos primeiros nove meses de 2023, e de outubro de 2022 a novembro de 2023 houve mais fins do que entradas em todos os meses. Em outubro–dezembro de 2023 entraram 1.731 membros (11,5%), 89% ainda abertos. Por isso a antiguidade curta tem dois significados: dos 5.911 membros com menos de 3 meses, 73% têm um fim registado e 1.536 estão abertos, todos da onda do fim de 2023.
 - **Antiguidade censurada.** 575 contratos começam a 1 de janeiro de 2021, o primeiro dia dos dados; nenhum outro dia desse mês tem mais de 39. A antiguidade destes membros é um limite inferior: pelo menos 36 meses para os 92% que continuam abertos.
@@ -257,7 +257,7 @@ O enunciado pede pelo menos dois algoritmos por perspetiva e uma solução final
 
 | Perspetiva | Matrizes | Algoritmos | Notas |
 |---|---|---|---|
-| Valor | `X_value` (2 inputs); `X_value_alt` (+ renovações) | K-means (Lab 09) e hierárquico Ward (Lab 08); GMM opcional (Lab 12) | Ajustar nos 12.227 de referência e colocar os 2.773 depois |
+| Valor | `X_value` (2 inputs); `X_value_alt` (+ renovações) | K-means (Lab 09) e hierárquico Ward (Lab 08); GMM opcional (Lab 11) | Ajustar nos 12.227 de referência e colocar os 2.773 depois |
 | Comportamento | `X_behavior` (4 inputs); `X_behavior_alt` (+ inatividade) | K-means e DBSCAN/HDBSCAN ou mean shift (Labs 11–12) | As três intensidades têm 66–88% de zeros, o que justifica comparar com um método de densidade |
 | Serviços de apoio | `X_services` (5 binárias) | K-means em 0/1 ponderado pela frequência dos padrões; hierárquico com Jaccard e average linkage | Só 32 padrões possíveis; Ward e GMM pressupõem variáveis contínuas |
 
@@ -296,15 +296,15 @@ Passos:
 ## 8. Relatório e uso de IA
 
 - O enunciado (§6.3) permite ferramentas de IA, mas exige um anexo *AI Usage Statement* com as ferramentas usadas e a forma como foram usadas. Neste trabalho foram usados:
-  - o OpenAI Codex, para a primeira versão da preparação, para duas rondas de revisão independente, a 3 de dezembro, e para a revisão dos resultados da Parte B, a 4 de dezembro;
-  - o Claude, para a auditoria dos dados, a reescrita da Parte A, a aplicação das revisões e a implementação e escrita da Parte B.
+  - o OpenAI Codex, para a primeira versão da preparação, para duas rondas de revisão independente, a 3 de dezembro, para a revisão dos resultados da Parte B, a 4 de dezembro, e para a revisão de fecho do conteúdo, a prova de esforço e a verificação final, a 14 de dezembro (um modelo mais antigo do Codex);
+  - o Claude, para a auditoria dos dados, a reescrita da Parte A, a verificação e a aplicação das revisões, a implementação e escrita da Parte B e a revisão final de 14 de dezembro.
 
   O fim da §12 e o fim da §18 do notebook têm notas sobre isto.
 - O grupo é responsável pelas decisões. Antes da Parte B, convém que cada elemento leia as §2–§6 do notebook e consiga explicar as hipóteses da secção 6 deste documento.
 
 ## 9. Ficheiros
 
-- `notebooks/Group21_Clustering_Code.ipynb`: as Partes A e B, executadas (134 células, 51 de código, sem erros nem avisos). Corre a partir da raiz do repositório ou de `notebooks/` em cerca de 100 segundos (a Parte A em cerca de 10), e os ficheiros exportados são idênticos byte a byte nas duas formas.
+- `notebooks/Group21_Clustering_Code.ipynb`: as Partes A e B, executadas (156 células, 65 de código, sem erros nem avisos). Corre a partir da raiz do repositório ou de `notebooks/` em cerca de 140 segundos (a Parte A em cerca de 10), e os ficheiros exportados são idênticos byte a byte nas duas formas.
 - `data/processed/preclustering/Group21_PreClustering_Data.zip` (ignorado pelo Git), com 10 tabelas:
   - `member_table`;
   - `matrix_value` e `matrix_value_with_renewals`;
@@ -313,7 +313,7 @@ Passos:
   - `scaling_parameters`;
   - `duplicate_copies`;
   - `repair_log` e `repair_log_by_member`.
-- `data/processed/clustering/Group21_Segments.csv` (ignorado pelo Git): para cada membro, o segmento de valor, o de comportamento, o perfil de serviços e o segmento final, com 8 flags: referência de valor, colocação de valor sensível, segmento final sensível, combinação sem referência num cenário, aberto em 2024-01-01, adormecido (verificação da faturação), onboarding (primeiros 90 dias) e elegível para a ação do segmento.
+- `data/processed/clustering/Group21_Segments.csv` (ignorado pelo Git): para cada membro, o segmento de valor, o de comportamento, o perfil de serviços e o segmento final, com 9 flags (13 colunas): referência de valor, colocação de valor sensível, segmento final sensível, combinação sem referência num cenário, aberto em 2024-01-01, adormecido (verificação da faturação), verificar primeiro (os dois sinais de ausência), onboarding (primeiros 90 dias) e elegível para a ação do segmento.
 - `README.md`: a secção *Deliverable 2: clustering* descreve as Partes A e B. `requirements.txt`: foram acrescentados `scipy` e, para o SOM, `minisom==2.3.6`.
 - `.local/precluster-backup-2026-12-02/`: a primeira versão do notebook, do ZIP e do README.
 - `.local/precluster-backup-2026-12-03/`: a versão revista pelo Codex (notebook, ZIP, README e a revisão de 2 de dezembro).
@@ -321,47 +321,47 @@ Passos:
 
 ## 10. Parte B: o que foi feito e o que encontrou (3 de dezembro)
 
-A Parte B (§13–§18 do notebook) segue o plano acordado com o Codex na ronda 2 (fim da §12). O notebook tem agora 131 células (50 de código) e corre de ponta a ponta sem erros nem avisos em cerca de 100 segundos. Os blocos de código da Parte A que não mudaram dão exatamente os mesmos outputs, e as 10 tabelas do ZIP continuam idênticas byte a byte. Todos os números abaixo vêm dos outputs do notebook.
+A Parte B (§13–§18 do notebook) segue o plano acordado com o Codex na ronda 2 (fim da §12). Nessa versão, de 3 de dezembro, o notebook tinha 131 células (50 de código) e corria de ponta a ponta sem erros nem avisos em cerca de 100 segundos. Os blocos de código da Parte A que não mudaram davam exatamente os mesmos outputs, e as 10 tabelas do ZIP continuavam idênticas byte a byte. Todos os números abaixo vêm dos outputs do notebook e já incluem as revisões das secções 11 e 12.
 
 | Perspetiva | Métodos comparados | Escolha | Porquê |
 |---|---|---|---|
 | Valor (§13) | K-means e Ward, k de 2 a 8 | K-means, k = 4 | Tirando k = 2, a silhouette e a concordância entre métodos são máximas em k = 4 (ARI 0,778). O K-means é muito mais estável em subamostras (ARI mediano 0,992, contra 0,751 do Ward) |
-| Comportamento (§14) | K-means e Ward com 4 e 5 inputs, DBSCAN, SOM | K-means, 5 inputs, k = 6 | É o menor k em que o K-means isola quem deixou de vir: um segmento de 1.669 membros, 87% adormecidos, que contém os 1.453 adormecidos. É estável (0,995). Na grelha do DBSCAN há um grupo denso dominante e nenhum segundo grupo do tamanho de um segmento; com eps = 0,5 e min_samples = 10, 98% dos Event organisers ficam como ruído |
-| Serviços (§15) | Average linkage com Jaccard; K-means | Average linkage, só como descrição | Seis perfis, cada um ancorado num serviço. Dependem da ordem dos empates (ARI mediano 0,71), por isso ficam fora da fusão |
-| Fusão (§16) | Ward ponderado pela dimensão; sem pesos; ajustado em todos os membros; três perspetivas | Ward ponderado, valor × comportamento | Seis segmentos com R² 0,652, iguais sem pesos e com o ajuste em todos os membros (ARI 1,000), e estáveis quando o procedimento inteiro é reajustado em subamostras de 80% (0,996). No mesmo espaço de três blocos, a fusão de três perspetivas ajusta pior (R² 0,463 contra 0,481) |
+| Comportamento (§14) | K-means com 4 e 5 inputs, Ward com 5, DBSCAN, SOM | K-means, 5 inputs, k = 6 | É o menor k em que o K-means isola as ausências longas: um segmento de 1.669 membros, 87% adormecidos, que contém os 1.453 adormecidos. Isto assenta nos dias desde o último swipe (secção 12). É estável (0,995). Na grelha do DBSCAN há um grupo denso dominante e nenhum segundo grupo do tamanho de um segmento; com eps = 0,5 e min_samples = 10, 98% dos Event organisers ficam como ruído |
+| Serviços (§15) | Average linkage com Jaccard; K-means | Average linkage, só como descrição | Seis perfis: cinco ancorados num serviço e um sem nenhum dos cinco. Dependem da ordem dos empates (ARI mediano 0,71), por isso ficam fora da fusão |
+| Fusão (§16) | Ward ponderado pela dimensão; sem pesos; ajustado em todos os membros; três perspetivas | Ward ponderado, valor × comportamento | Seis segmentos com R² 0,652, iguais sem pesos e com o ajuste em todos os membros (ARI 1,000), e quase iguais quando valor, comportamento e fusão são reajustados em subamostras de 80% (ARI mediano 0,996). No mesmo espaço de três blocos, a fusão de três perspetivas ajusta pior (R² 0,463 contra 0,481) |
 
 **Os seis segmentos finais (§17)**
 
 | Segmento | Membros | Retrato | Ação proposta | Alcançáveis agora |
 |---|---|---|---|---|
-| Core desk users | 5.344 | Uso elevado da franquia do plano (utilização 0,81; mediana de 2,08 visitas por semana), sobretudo flex e hot desk, €190/mês | Teste de upgrade para flex nos membros hot desk que usam pelo menos 90% dos seus dois dias por semana | 136 de 955 abertos |
-| Short-stay light users | 4.838 | 1,9 meses e utilização 0,31; 3.860 dos 4.099 seguidos 90 dias (94%) acabaram nesse prazo | Onboarding nos primeiros 90 dias, por regra, para os 1.528 recém-chegados de todos os segmentos | 594 de 686 abertos |
+| Core desk users | 5.344 | Uso elevado da franquia do plano (utilização 0,81; mediana de 2,08 visitas por semana), sobretudo flex e hot desk, €190/mês | Teste de upgrade para flex nos membros hot desk que usam pelo menos 90% dos seus dois dias por semana | 136 de 955 abertos, mais 653 só para onboarding |
+| Short-stay light users | 4.838 | 1,9 meses e utilização 0,31; 3.860 dos 4.099 seguidos 90 dias (94%; 94,7% dos 4.078 com estado conhecido) acabaram nesse prazo | Onboarding nos primeiros 90 dias, por regra, para os 1.528 recém-chegados de todos os segmentos | 594 de 686 abertos |
 | Established high spenders | 1.596 | A maior receita acumulada (mediana de €12.801 registados): €436/mês durante 28,5 meses; sobretudo dedicated desk e private office | Prioridade na renovação e gestor de conta | 486 abertos |
-| Dormant long-standing | 1.415 | 1.373 aparentemente abertos (97,8% dos 1.404 com estado conhecido), mediana de 193 dias sem visita | Verificar contratos, faturas e recebimentos dos 1.453 adormecidos; depois, perguntar aos que ainda pagam se a morada comercial lhes é útil, antes de um teste de reativação | 1.364, mais 89 adormecidos em Short-stay light users |
+| Dormant long-standing | 1.415 | Uma mediana de 193 dias registados desde o último swipe; 1.373 aparentemente abertos (97,8% dos 1.404 com estado conhecido), 200 deles com os dois sinais de ausência (mais de 90 dias desde o último swipe e nenhuma visita no último período) | Verificar contratos, faturas, recebimentos e registos de acesso dos 1.453 adormecidos, a começar pelos 215 em que os dois sinais de ausência coincidem; depois, perguntar aos que ainda pagam se a morada comercial lhes é útil, antes de um teste de reativação | 1.364, mais 89 adormecidos em Short-stay light users |
 | Guest hosts | 1.043 | 2,8 passes de convidado e 4,2 h de salas de reunião por mês, €381/mês | Pacote de anfitrião (passes com horas de sala) | 218 abertos |
 | Event organisers | 764 | O maior gasto mensal (€570), com 5,4 h de espaço de eventos por mês; o export não diz que serviço paga a receita acima do preço do plano | Pacote de eventos com reserva antecipada | 119 abertos |
 
-Dos 3.837 membros aparentemente abertos, 2.917 cumprem a regra da ação do seu segmento. Somando a verificação da faturação e o onboarding, que se aplicam a todos os segmentos, as regras abrangem 3.659; 281 podem receber onboarding e uma oferta, e o onboarding vem primeiro. Cada ação tem uma medida de sucesso (secção 11).
+Dos 3.837 membros aparentemente abertos, 2.917 cumprem a regra da ação do seu segmento. Somando a verificação da faturação e o onboarding, que se aplicam a todos os segmentos, as regras abrangem 3.659: 1.453 só pela verificação da faturação, que é uma verificação interna e não um contacto, e 2.206 (57,5% dos abertos) por onboarding ou por uma oferta. 281 podem receber onboarding e uma oferta, e o onboarding vem primeiro. Cada ação tem uma medida de sucesso (secção 11).
 
 **Decisões que o grupo tem de saber defender**
 
 - **Seis segmentos e não cinco.** A árvore da fusão, sozinha, sugere cinco, porque o maior salto de custo é o de cinco para quatro. Ficámos com seis porque a passagem de seis para cinco juntaria Guest hosts e Established high spenders, que pedem ofertas diferentes. Com sete, o R² subiria de 0,652 para 0,685 e os Core desk users dividir-se-iam por antiguidade, mas a maioria dos abertos de cada lado entrou no fim de 2023 (294 de 458, 64%, e 467 de 497, 94%): a divisão separa histórias diferentes, mas ainda não justifica outra campanha.
 - **Comportamento com k = 6, apesar de uma silhouette mais baixa** (0,385, contra 0,452 em k = 4): é o menor k que separa os adormecidos. Com quatro inputs, os adormecidos ficam num segmento de 6.179 membros, só 23,5% deles adormecidos.
 - **É a regra, e não o segmento, que decide quem contactar.** A verificação da faturação abrange os 1.453 adormecidos, incluindo os 89 que estão em Short-stay light users. O onboarding abrange os 1.528 que entraram há menos de 90 dias, em qualquer segmento.
-- **Os 94% de fins precoces dos Short-stay light users (3.860 de 4.099) são em parte construídos**, porque a antiguidade é um input. O termo de comparação é o da Parte A: 3.963 dos 13.292 membros seguidos 90 dias (29,8%), uma taxa global que inclui estes membros.
+- **Os 94% de fins precoces dos Short-stay light users (3.860 de 4.099; 94,7% dos 4.078 com estado conhecido) são em parte construídos**, porque a antiguidade é um input. O termo de comparação é o da Parte A: 3.963 dos 13.292 membros seguidos 90 dias (29,8%), uma taxa global que inclui estes membros.
 - **Os testes estatísticos usam só descritores que ficaram fora do modelo**, fixados antes de ver os segmentos e com correção de Holm. Só o grupo de país difere (V de Cramér 0,156): é uma associação descritiva, que a composição por plano, sozinha, não reproduz (permutação do país dentro do plano, exploratória: p = 0,001). Para o tipo de conta e a idade, os testes não dão evidência de diferença relevante. Testar os inputs seria circular.
 - **A colocação de 512 membros com receita imputada (18,5%) é frágil:** mudariam de segmento de valor com outra estimativa plausível. Levados até ao segmento final (§16.4), 300 mantêm-no sempre, 166 mudam para outro segmento e 47 caem na única combinação sem membros de referência (um membro está nos dois casos): 212 membros, 40 deles abertos. Ficam assinalados à parte no ficheiro dos segmentos.
 
 **O que a Parte B acrescenta aos sinais da Parte A**
 
 - **O tratamento de correio distingue os adormecidos; a arrumação não.** 55,1% dos 1.453 adormecidos usam correio, contra 37,6% dos outros abertos com a mesma composição por plano; na arrumação, 30,3% contra 32,3%. O contraste é maior no flex (54,1% contra 13,4% no correio) e inverte-se no dedicated desk. Um contrato mantido pela morada comercial explicaria um contrato aberto sem visitas, mas as flags não têm datas: só a faturação, registos datados ou uma pergunta ao membro o confirmam. Antes de propor um plano de correio sem secretária, convém perguntar-lhes se a morada ainda lhes é útil.
-- **Os Guest hosts parecem ser de dois tipos** (mapa SOM, §14.6), um contraste exploratório tirado de um só mapa cortado ao meio. Os 425 da metade esquerda do mapa vêm pouco (utilização 0,35), mas usam 7,3 h de salas e 3,5 passes por mês. Os 614 da metade direita usam a secretária (0,78) e recebem menos convidados (2,2 passes por mês).
+- **Os Guest hosts parecem ser de dois tipos** (mapa SOM, §14.6), um contraste exploratório tirado de um só mapa cortado ao meio. Os 425 da metade de menor utilização (à esquerda, com a orientação agora fixada no código) vêm pouco (utilização 0,35), mas usam 7,3 h de salas e 3,5 passes por mês. Os 614 da metade de maior utilização usam a secretária (0,78) e recebem menos convidados (2,2 passes por mês).
 - **Na grelha do DBSCAN, o espaço de comportamento parece um núcleo denso com uma cauda esparsa de utilizadores intensivos.** Nenhuma regulação separa os segmentos principais como grupos densos, por isso as fronteiras atravessam regiões densas. Isto ajuda a explicar as silhouettes moderadas e as diferenças entre K-means e Ward.
 - **O país está associado aos segmentos.** Os membros dos seis países estrangeiros nomeados são 45,0% dos Established high spenders, contra 17,5–22,5% dos Core desk users e dos Short-stay light users. A associação pode orientar onde testar ofertas, mas não mede o retorno de uma campanha internacional.
 
 **Correção de numeração.** Segundo os nomes dos ficheiros dos labs, o Lab 08 é o do clustering hierárquico e o Lab 09 o do K-means. A célula 0, as §13 e §15 e a tabela da secção 7 usam agora esta numeração.
 
-**Revisto.** O Codex reviu os resultados a 4 de dezembro e deu luz verde para o relatório. A secção 11 regista as correções; esta secção já as inclui.
+**Revisto.** O Codex reviu os resultados a 4 de dezembro e deu luz verde para o relatório; a revisão de fecho do conteúdo, a 14 de dezembro, pediu mais ajustes. As secções 11 e 12 registam as correções; esta secção já as inclui. A tabela dos métodos é a de 3 de dezembro: as famílias acrescentadas depois (as quatro linkages, a mistura gaussiana, o mean shift, o HDBSCAN e o K-means direto) estão na secção 13.
 
 ## 11. Revisão dos resultados da Parte B pelo Codex (4 de dezembro)
 
@@ -400,7 +400,7 @@ Antes de mudar o notebook, recalculámos no kernel todos os números da resposta
   - São 212 membros distintos (1,4% de todos e 7,7% dos que têm receita imputada), 40 deles abertos. Na solução principal, os 15.000 têm segmento.
   - O efeito concentra-se nos Event organisers (127 dos 212). Destes, 81 passariam a Guest hosts através de "Moderate spend, long tenure" × "Event organisers", uma combinação com 4 membros, só 1 de referência; outros 46 ficariam sem segmento.
   - Três dos 486 Established high spenders abertos estão assinalados.
-- **O alcance das ações (§17.2).** As regras abrangem 3.659 dos 3.837 abertos. Ficam de fora 178, sobretudo Core desk users que não são recém-chegados nem estão no limite do plano (166). Há 281 membros que podem receber onboarding e uma oferta: 94 de flex, 101 de anfitrião e 86 de eventos.
+- **O alcance das ações (§17.2).** As regras abrangem 3.659 dos 3.837 abertos (1.453 só pela verificação interna da faturação e 2.206 por onboarding ou por uma oferta; secção 12). Ficam de fora 178, sobretudo Core desk users que não são recém-chegados nem estão perto do limite do plano (166). Há 281 membros que podem receber onboarding e uma oferta: 94 de flex, 101 de anfitrião e 86 de eventos.
 
   | Ação | Medida de sucesso |
   |---|---|
@@ -420,7 +420,7 @@ Antes de mudar o notebook, recalculámos no kernel todos os números da resposta
   A terceira perspetiva melhora os serviços à custa do comportamento e do valor, e o R² dos três blocos desce. É o melhor argumento para deixar os serviços fora da fusão sem comparar R² de espaços diferentes.
 - **A permutação do país dentro do plano (§17.4, exploratória).** Com o país baralhado 999 vezes dentro de cada plano, o qui-quadrado tem mediana 298,3 e máximo 398,4, contra 732,4 observado (p de Monte Carlo = 0,001). O plano explica parte da associação, mas não toda.
 
-**Execução.** O notebook tem agora 134 células (51 de código) e corre em cerca de 100 segundos, sem erros nem avisos, a partir da raiz ou de `notebooks/`. As 40 células de código que não mudaram desde o commit 79acb11 dão outputs idênticos, imagens incluídas, e as 10 tabelas do ZIP continuam idênticas byte a byte.
+**Execução.** Nessa versão, o notebook tinha 134 células (51 de código) e corria em cerca de 100 segundos, sem erros nem avisos, a partir da raiz ou de `notebooks/`. As 40 células de código que não mudaram desde o commit 79acb11 dão outputs idênticos, imagens incluídas, e as 10 tabelas do ZIP continuam idênticas byte a byte.
 
 **Confirmação do Codex (4 de dezembro, à tarde).** O Codex reexecutou o notebook a partir da raiz e de `notebooks/`, sem erros. O CSV dos segmentos e as 10 tabelas do ZIP saíram idênticos byte a byte, e cada membro manteve o seu segmento. Apontou dois detalhes, já corrigidos:
 
@@ -431,7 +431,7 @@ Para o relatório, o Codex sugere três mensagens:
 
 - **a defesa do k:** passar de cinco para seis separa Guest hosts de Established high spenders, que pedem ofertas diferentes; o sétimo segmento melhora o ajuste, mas divide os Core desk users em dois grupos cujos abertos são sobretudo recém-chegados, para quem a ação continua a ser o acolhimento;
 - **a receita imputada pesa sobretudo nos Event organisers:** 127 dos 152 com receita imputada (84%) têm o segmento final sensível, e é aí que confirmar a faturação vale mais antes de personalizar uma oferta;
-- **a cobertura proposta:** as regras abrangem 95,4% dos abertos (3.659 de 3.837), e a eficácia mede-se depois pelos indicadores dos cartões.
+- **a cobertura proposta:** as regras abrangem 95,4% dos abertos (3.659 de 3.837), e a eficácia mede-se depois pelos indicadores dos cartões. A revisão de 14 de dezembro pede que esta percentagem não apareça sozinha: 1.453 desses membros só passam pela verificação interna da faturação (secção 12).
 
 **Para o relatório.** O Codex sugere seis peças para as dez páginas; a escolha final é do grupo:
 
@@ -443,3 +443,198 @@ Para o relatório, o Codex sugere três mensagens:
 6. a tabela de decisão: segmento, ação, população histórica, abertos, elegíveis, medida de sucesso e prioridade (§17.2).
 
 Os dendrogramas completos e o SOM de vários painéis ficam no notebook.
+
+## 12. Revisão de fecho do conteúdo (14 de dezembro)
+
+Um modelo mais antigo do Codex reviu o commit ff30fb6 só em leitura, contra os critérios do enunciado, e respondeu "sim, com ajustes": cinco pontos, um deles bloqueante, e vários pontos menores. Antes de mudar o notebook, recalculámos no nosso kernel todos os números da revisão; o script que a acompanhava foi lido, mas não executado. Todos os pontos se confirmaram. Os seis segmentos, os seus tamanhos e as escolhas de método não mudaram.
+
+**Os cinco pontos**
+
+| Ponto | O que a revisão apontou | O que verificámos | O que mudou no notebook |
+|---|---|---|---|
+| P1 (bloqueante) | Nos adormecidos, a inatividade e a contagem de visitas do último período contradizem-se | 1.238 dos 1.453 adormecidos registam 1 a 5 visitas no último período (utilização mediana 0,05); 215 não registam nenhuma (200 em Dormant long-standing e 15 em Short-stay light users). 1.225 dos 1.238 têm um swipe válido há mais de 90 dias (nem sempre uma verificação independente: secção 14), e nenhum está entre os 159 com mais visitas no período do que no total. Acrescentámos uma verificação: 938 dos 941 membros com fim registado e último swipe mais de 61 dias antes desse fim também têm visitas no último período. Essa contagem não cobre, portanto, os últimos 61 dias, e o export não diz que dias cobre | §3 e §5: o swipe é a única prova datada de ausência, e há dois sinais. A §5 imprime os dois grupos e a receita: os 1.453 valem 33,1% da soma das receitas mensais dos abertos com receita registada (1.082 membros com receita), os 215 só 4,6% (159). Nova §16.5. As definições e os perfis passam a falar do último swipe (§5, §12, §14, §17, §18). O CSV ganha uma coluna com os 215 |
+| P2 | A cobertura, os contactos e a receita estavam misturados | Os 3.659 abertos abrangidos são 1.453 que só passam pela verificação interna da faturação e 2.206 (57,5% dos abertos) que recebem onboarding ou uma oferta | Os cartões, o gráfico de alcance e a §18 separam os dois números |
+| P3 | O denominador dos fins precoces | 125 dos 13.292 membros seguidos 90 dias têm estado desconhecido (146 em toda a base): 29,8% dos 13.292, ou 30,1% dos 13.167 com estado conhecido; nos Short-stay light users, 94,2% dos 4.099 ou 94,7% dos 4.078 (21 de estado desconhecido). 34 fins caem no próprio dia 90 (a definição é estrita). Os 27,5% sobre todos os membros são mais baixos porque os recém-chegados ainda não completaram 90 dias (159 deles já têm um fim precoce) | A §5 imprime as duas bases e os fins no dia 90; a §17.1 dá as duas percentagens |
+| P4 | A descrição do Ward | Confirmado: o varrimento compara o K-means com 4 e 5 inputs e o Ward só com 5 | A §18, o README e este registo dizem "K-means com 4 e 5 inputs, Ward com 5" |
+| P5 | Os abertos não são o retrato histórico do segmento | Antiguidade mediana de todos os membros e dos abertos: Core desk users 10,6 e 1,7 meses; Event organisers 15,5 e 2,2; Guest hosts 19,0 e 15,1; Established high spenders 28,5 e 36,0. Abertos nos primeiros 90 dias: 87% nos Short-stay light users, 78% nos Core desk users, 72% nos Event organisers e 46% nos Guest hosts | A §17.2 tem uma tabela dos abertos por segmento (com as renovações registadas dos elegíveis e os abertos com segmento sensível à receita), e os cartões dizem quem são os abertos. Nos Event organisers, 86 dos 119 abertos recebem primeiro o onboarding, e o segmento de 14 depende da receita |
+
+**A nova §16.5: quanto dependem os segmentos da data do último swipe?** Reajusta o comportamento e a fusão com cada leitura dos 1.238 membros em que os dois sinais discordam:
+
+| Leitura dos 1.238 | ARI do comportamento | Segmento de comportamento com os adormecidos | ARI final | Mesmo segmento final |
+|---|---|---|---|---|
+| Confiar no swipe (utilização 0) | 0,984 | 1.615 membros | 0,996 | 99,8% |
+| Confiar na contagem (61 dias desde a última visita) | 0,771 | 6.567 membros | 0,932 | 95,6% |
+
+- Se a contagem estiver certa, o segmento Long absence dilui-se no dos Light users, e o argumento para seis segmentos de comportamento (§14.1) deixa de se aplicar.
+- Os segmentos finais mexem menos. Os 1.415 Dormant long-standing continuam juntos, mas o segmento passa a ter 1.818 membros: recebe 403 membros antigos que usam pouco o plano (333 Established high spenders, 69 Core desk users e um Guest host; nenhum adormecido). Pela regra original, os adormecidos passam de 96% para 75% desse segmento; a secção 13 corrige esta leitura.
+- O que depende mesmo de qual campo está certo é quantos contratos a verificação da faturação vai encontrar adormecidos: 1.453 e um terço da receita dos abertos, ou 215 e 4,6%. O export não diz qual, por isso a verificação cobre os 1.453, a começar pelos 215 (secção 14).
+
+**Pontos menores, todos aplicados**
+
+- **SOM espelhado.** Confirmado: o mapa saiu espelhado também no nosso kernel, porque os sinais dos componentes principais com que a MiniSom inicia o mapa são arbitrários. A orientação passou a ser fixada no código (linhas no sentido de mais ausência, colunas no de mais utilização). Isto reproduz o mapa do commit; o erro de quantização (0,365), o erro topográfico (0,071) e o ARI (0,651) não mudam. As metades dos Guest hosts são descritas pela utilização.
+- **Gráfico de valor (§13.3).** As duas caixas de baixo sobrepunham-se; foram afastadas.
+- **§8, §9 e início da Parte B.** A redação sobre o Ward, o Jaccard, o GMM e o one-hot ficou mais precisa, e diz-se que os dois métodos de serviços são avaliados com a silhouette na distância de Jaccard. O DBSCAN é usado só no comportamento; no valor, os extremos verificam-se na §13.5.
+- **§6.** Os dadores do KNN para a receita são 12.234: os 12.227 de referência, 5 recuperados das cópias e 2 com antiguidade derivada da receita. Os p-valores de Mann–Whitney ficam como exploratórios.
+- **§12 e §17.4.** Na §12, "testes fixados aqui, antes de qualquer clustering" substitui "pré-registados". Na §17.4, a razão para não testar os inputs cita a inferência seletiva (Chen e Witten, 2023).
+- **§17.5.** A profundidade da árvore era comparada no conjunto de teste. Agora fica fixada em quatro por legibilidade, e o custo dessa escolha é medido por validação cruzada nos membros de treino (82,5% com três níveis, 88,1% com quatro e 92,4% com cinco). O conjunto de teste dá a fidelidade da árvore escolhida (89,0%; redação corrigida na secção 13).
+- **§17.4.** Sem os 415 membros de país desconhecido, o V de Cramér do país é 0,159 (14.585 membros), contra 0,156 com eles.
+
+**A revisão final, depois de aplicar estes pontos,** encontrou mais quatro problemas, já corrigidos:
+
+- algumas definições e perfis ainda diziam "sem visita" onde o dado é o último swipe;
+- a primeira versão da §16.5 dizia que os 89 adormecidos dos Short-stay light users passavam para Core desk users. Na verdade, ficam no seu segmento; os 89 que mudam são outros membros (light users com utilização mais alta), e os dois números coincidiam por acaso. A célula imprime agora quem entra em cada segmento e confirma com um `assert` que nenhum dos 403 está adormecido;
+- a §16.5 remetia para a §14.2 em vez da §14.1;
+- o cartão dos Core desk users não dizia que 653 abertos recebem só o onboarding.
+
+Também passaram a duas linhas os títulos de dois gráficos que eram demasiado longos. Os títulos dos mapas de calor dizem agora que as linhas somam 100% antes do arredondamento.
+
+**O que não aplicámos**
+
+- Não corremos o Ward com quatro inputs; corrigimos a descrição. O K-means com quatro inputs já mostra que os adormecidos não se separam sem a inatividade (um máximo de 38,5% até k = 10).
+- O `requirements.txt` fica como está: o README lista as versões testadas.
+- A fidelização entra no relatório. A revisão pede, nas recomendações estratégicas, um benefício de fidelização e uma medida por segmento; o notebook dá a base (a tabela dos abertos e as medidas de sucesso dos cartões).
+
+**Execução.** O notebook tem agora 137 células (52 de código) e corre em cerca de 105–110 segundos, sem erros nem avisos, a partir da raiz e de `notebooks/`. O CSV e o ZIP saem idênticos byte a byte nas duas formas; só o gráfico de valor difere, em menos de 150 píxeis e de forma invisível (arredondamentos da álgebra linear na posição dos centróides). As 37 células de código que não mudaram desde o ff30fb6 dão outputs idênticos, imagens incluídas. Numa delas, o texto impresso saiu partido em dois pedaços com o mesmo conteúdo, que juntámos como o Jupyter faz ao mostrá-los. As 10 tabelas do ZIP são idênticas byte a byte. No CSV dos segmentos, as 12 colunas antigas mantêm os valores, e a nova coluna, `billing check first (both absence signals)`, assinala os 215. Uma verificação automática confirmou que cada número dos textos alterados aparece nos outputs.
+
+**Para o relatório.** São sugestões da revisão; a escolha final é do grupo.
+
+- Dez páginas de conteúdo: Executive Summary 1, Introduction 1, Methodology 2, Results & Validation 3,5, Strategic Recommendations 2 e Conclusion 0,5.
+- Sete peças: as seis da secção 11 e uma tabela compacta dos testes da §17.4 (n, estatística, efeito e p ajustado; a permutação numa nota). Na peça 3 (comportamento com k = 6), uma linha para os 215. Na peça 4, dizer que os R² são dos 12.227, embora as contagens da matriz incluam todos os membros.
+- Levar para o PDF as duas leituras da inatividade (§16.5), os 212 membros com segmento final sensível à receita e o limite da árvore nos Guest hosts (93 de 313). A cobertura deve aparecer com a divisão entre 1.453 e 2.206, e não só com os 95,4%.
+- Confirmar no Moodle o modelo do relatório e o limite de páginas. Os três anexos (AI Usage, Contribution e Responsibility) ficam fora das dez páginas, e o AI Usage Statement deve incluir esta revisão.
+- Bónus: só depois do relatório e dos anexos. Com 8–12 horas disponíveis, fuzzy c-means sobre os blocos ponderados, comparado com uma solução rígida no mesmo espaço e com o mesmo k.
+
+## 13. Prova de esforço (14 de dezembro)
+
+Depois da revisão de fecho, o mesmo modelo do Codex fez uma prova de esforço do notebook, só em leitura. Atacou 14 afirmações, respondeu a perguntas difíceis sobre cada critério do enunciado e analisou três preocupações do grupo, que também levantámos por nós: se cobrimos todas as famílias de clustering dadas nas aulas, se usamos técnicas não desenvolvidas em detalhe nos labs e se o código é simples. Juntámos a resposta ao nosso próprio levantamento. Antes de mudar o notebook, recalculámos no nosso kernel os números da prova; o script que a acompanhava foi lido, mas não executado. Os números confirmaram-se, com pequenas diferenças onde as configurações diferem (indicadas abaixo). Nenhuma alteração mudou os seis segmentos: o CSV dos segmentos sai idêntico byte a byte.
+
+**As três preocupações**
+
+| Preocupação | O que encontrámos | O que mudou no notebook |
+|---|---|---|
+| Todas as famílias de clustering | Faltavam três métodos dados nas aulas: a mistura gaussiana e o mean shift (Lab 11) e o HDBSCAN (sessão 10). O k-medoids (sessão 9) é da família de partição, já coberta pelo K-means | Nova §13.6, com a mistura gaussiana (covariância completa, `n_init = 10`, BIC de 2 a 8 componentes, seguindo a abordagem do Lab 11 com a grelha adaptada) e o mean shift (`estimate_bandwidth` com os quantis 0,03, 0,06 e 0,12, `bin_seeding`) nos dois inputs de valor. HDBSCAN na §14.5 (`min_cluster_size` 150, 300 e 750; `min_samples` 10 e 50). As quatro ligações do Lab 08 comparadas por R² no valor (k = 4) e no comportamento (k = 6). A §8, a introdução da Parte B e a §18 dizem que família se aplica a que perspetiva, e porquê |
+| Técnicas não desenvolvidas em detalhe nos labs | ARI, Jaccard, atribuição ótima, subamostragem, testes de significância, Holm, V de Cramér, ε², permutação, Spearman e validação cruzada. O enunciado exige a análise de significância e não limita o trabalho às aulas; a prova recomenda manter todas, com justificação e fontes | Ficam todas. Ao lado delas está a versão das aulas: o R² por input (Lab 10) e as tabelas cruzadas (Lab 09). A §6 dá o efeito (rank-biserial, entre −0,055 e 0,109) junto aos p-valores exploratórios, e a §17.4 a menor frequência esperada (43,2) |
+| Código simples | As células mais longas (até 96 linhas) misturavam cálculo, verificações e gráficos | Cinco células divididas em doze, preservando os resultados existentes (as células novas acrescentam diagnósticos): as ferramentas (métodos e gráficos), os nomes finais e a árvore da fusão, a §16.3 (cortes, subamostras e alternativas), os perfis e a impressão digital, e o alcance (regras, tabelas e gráfico) |
+
+**Correções de conteúdo**
+
+- **Recência (§5, §18).** Os 1.453 registam mais de 90 dias desde o último swipe; a data do swipe concorda em 1.439 (uma verificação independente em 1.249: nas outras 190, os dias foram calculados a partir dela; secção 14), e 14 têm uma data impossível (6 depois da data de referência, 8 antes do início). A §5 imprime a verificação, e a regra lê os dias desde o último swipe.
+- **§16.5.** Os 403 que entram em Dormant long-standing não "vieram recentemente": 166 estão aparentemente abertos (mediana de 12,5 dias desde o último swipe), 233 têm um primeiro fim registado, antes do qual se mede o intervalo, e 4 têm estado desconhecido. Os 75% usavam a regra original; se a contagem estiver certa, ficam assinalados só 200 dos 1.818 (11,0%), mais 15 nos Short-stay light users. Dos 658 membros que mudam de segmento, 238 estão abertos, e mudam 179 dos 486 Established high spenders abertos (36,8%), 161 deles para o segmento dos adormecidos.
+- **Os 89 adormecidos dos Short-stay light users não são recém-chegados.** Têm 12,1 a 17,5 meses de antiguidade (61 em dedicated desk) e vêm do segmento de valor "High spend, short tenure". A §18 dizia o contrário.
+- **Recém-chegados em três segmentos, não em quatro.** São maioria nos Short-stay light users, nos Core desk users e nos Event organisers; nos Guest hosts são 46%.
+- **Ofertas imediatas.** Depois do onboarding, só 33 Event organisers e 42 membros de hot desk perto do limite podem receber a oferta já (119 e 136 com os recém-chegados). Uma nova tabela da §17.2 dá a primeira ação de cada membro aberto, contado uma vez: verificação da faturação para 1.453 (215 + 1.238), onboarding para 1.528, oferta imediata para 678 (486 + 117 + 42 + 33) e nada para 178, com a receita mensal registada de cada grupo.
+- **Árvore (§17.5).** Saiu "o teste é usado uma única vez": numa versão anterior, o mesmo conjunto serviu para comparar profundidades. Fica a fidelidade da árvore escolhida numa divisão dos membros.
+- **Permutação (§17.4, §18).** Passa a dizer que nenhum de 999 embaralhamentos atinge o valor observado (p de Monte Carlo = 0,001).
+- **A afirmação 6 da prova** ("só com k = 6 o K-means isola as ausências longas") caía tal como a escrevemos no pedido, porque k = 7 também chega aos 87%. O notebook já dizia "o menor k em que o K-means isola as ausências longas" e não mudou.
+
+**O que acrescentámos à análise**
+
+- **K-means direto nos sete inputs (§16.3), a alternativa mais simples à fusão.** Separa melhor (R² 0,673 contra 0,652; silhouette 0,358 contra 0,337) e coincide com os seis segmentos em 91,2% dos membros (ARI 0,827). Mas é menos estável nas mesmas 20 subamostras (ARI mediano 0,954 contra 0,996) e parte os Guest hosts: 256 passam para o grupo dos Established high spenders, e o grupo mais próximo dos Guest hosts tem um Jaccard mediano de 0,726. Com 50 inicializações em vez das 10 usadas nos K-means de valor, de comportamento e na comparação direta, como na prova, o direto chega a 0,970 e 0,813: a diferença diminui, mas mantém-se. Depois da verificação final (secção 14), o notebook mostra as duas versões.
+- **Outras combinações (§16.3).** Com três segmentos de valor, a fusão é um pouco mais compacta (silhouette 0,346) e igualmente estável na mediana (0,995), mas a pior subamostra desce a 0,904, e o segmento de gasto alto e pouca antiguidade reparte-se pelos outros três. Com quatro ou sete segmentos de comportamento, a fusão separa menos (0,313) ou não melhora (0,335).
+- **Jaccard por segmento nas subamostras (§16.3).** A mediana mais baixa é de 0,990 (Guest hosts), e o valor mais baixo numa subamostra é de 0,970, ambos arredondados a três casas.
+- **R² por input e silhouette por segmento (§17.1).** As horas de eventos (0,786) e os dias desde o último swipe (0,731) são os inputs que mais separam os seis segmentos; as horas de salas, os que menos (0,459). Os Guest hosts têm a fronteira mais difusa (silhouette 0,088; 265 dos 810 membros de referência com silhouette negativa), mas são estáveis.
+- **Regra de prioridade dos serviços (§15.3).** O primeiro serviço usado, pela ordem arrumação, correio, cabines, passes de dia e impressão, reproduz o perfil de 14.947 dos 15.000 membros (99,65%).
+
+**O que não aplicámos, e porquê**
+
+- **k-medoids.** É da família de partição, já coberta pelo K-means. A prova correu-o nos 32 padrões de serviços (Jaccard, seis medoids) e não ganhou ao average linkage (silhouette mediana 0,633 contra 0,653); mostra os mesmos empates que a §15 já trata.
+- **Ward sem pesos (Lab 10) no lugar do Ward com pesos.** Dá os mesmos seis segmentos, mas outra árvore: o ARI entre as duas versões é de 0,288, 0,819, 1, 0,819 e 0,660 para k = 4 a 8. Trocar mudaria as alternativas de cinco e sete segmentos, que sustentam a escolha do k. Fica o Ward com pesos, comparado com o sem pesos na §16.3.
+- **Renovações por antiguidade (ponto E3 da prova).** Os números da prova confirmam-se, mas o export não diz o que conta `n_renewals` (por exemplo, 52 dos 94 Core desk users elegíveis com menos de três meses de antiguidade já têm uma renovação registada). Por isso não entram no notebook; podem entrar no relatório como sinal histórico, com essa ressalva.
+- **Dividir as células da Parte A (reparações e KNN).** A Parte A está validada byte a byte desde a terceira ronda; dividi-la só mudaria a numeração.
+- **As configurações da prova.** No mean shift e na mistura gaussiana seguimos a abordagem do Lab 11 (largura estimada com todos os membros de referência; covariância completa e 10 inicializações), por isso os números diferem um pouco dos da prova. O mean shift dá 22, 13 e 6 grupos (a prova, com uma amostra de 2.000 membros, deu 21, 13 e 7), e o BIC da mistura desce até às oito componentes nas duas versões.
+
+**Execução.** O notebook tem agora 156 células (65 de código) e corre em cerca de 135 segundos, sem erros nem avisos, a partir da raiz e de `notebooks/`. As 41 células de código que não mudaram dão os mesmos outputs. A única diferença está no gráfico de dispersão do valor, que varia em menos de 90 dos 648.271 píxeis (diferença máxima de 3 em 765) entre quaisquer duas execuções. Todos os outros gráficos, incluindo os das células divididas, são idênticos byte a byte. O CSV dos segmentos e as 10 tabelas do ZIP também são idênticos byte a byte. Uma verificação automática confirmou que cada número dos textos alterados aparece nos outputs.
+
+**Para o relatório.** São sugestões da prova; a escolha final é do grupo.
+
+- A prova estima o notebook em 4,5–4,8 em 5 antes destas correções e 4,8–5,0 depois. O relatório fica em 44–49 em 55, ou 49–53 com a comparação direta, os inputs quantificados, a leitura honesta da recência e uma fidelização executável. É uma estimativa subjetiva, sem grelha oficial.
+- Oito peças possíveis:
+  - um quadro executivo dos seis segmentos (dimensão, abertos, necessidade e primeira ação);
+  - a preparação;
+  - as escolhas por perspetiva;
+  - o mapa valor × comportamento;
+  - a validação da fusão (5, 6 e 7 segmentos, o K-means direto e o cenário dos 61 dias);
+  - os perfis com o R² por input;
+  - o alcance por primeira ação, com a receita registada;
+  - um quadro de fidelização (benefício, elegíveis, indicador e prazo).
+- **Pilotos.** Numa aproximação da prova (2,8/√N, a 5% e com potência de 80%), com 33 ou 42 membros só se detetam diferenças de 43 a 49 pontos percentuais, e com 119 ou 136 de cerca de 24 a 26. Os primeiros testes medem a adesão e o funcionamento, e juntam membros à medida que se qualificam (o notebook já o diz).
+- **País.** A associação com o grupo de país (V = 0,156) sugere oferecer o onboarding em mais de uma língua e medir a sua conclusão; o país não diz qual é a língua preferida.
+- **Fontes para as técnicas fora dos labs:**
+  - a documentação do scikit-learn (ARI, silhouette, validação cruzada);
+  - a do SciPy (atribuição ótima, Jaccard, linkage, χ², Kruskal–Wallis, Mann–Whitney, permutação, Spearman);
+  - a do statsmodels (Holm);
+  - Hennig (clusterboot), para a estabilidade por subamostras.
+- **Oral.** As três perguntas mais difíceis, segundo a prova:
+  - "porque não o K-means direto?";
+  - "como é estável, se 179 dos 486 Established abertos mudam?";
+  - "os 89 são recém-chegados?" (não são).
+
+  A secção 8 da prova tem respostas curtas para 12 perguntas.
+
+## 14. Verificação final (14 de dezembro)
+
+O mesmo modelo do Codex verificou as alterações da secção 13, só em leitura, a partir de um pedido escrito por nós. Correu o notebook do zero a partir da raiz e de `notebooks/` (136 e 133 segundos, sem erros) e confirmou que os 15.000 membros mantêm os seis segmentos e que as 10 tabelas do ZIP são idênticas. A resposta foi "sim, com ajustes": fechar a escolha dos modelos, manter os seis segmentos, corrigir a redação e passar ao relatório. Recalculámos no nosso kernel todos os números da verificação, e todos se confirmaram; o script que a acompanhava foi lido, mas não executado.
+
+**O que corrigimos**
+
+| Ponto | O que a verificação encontrou | O que mudou |
+|---|---|---|
+| R² por input (§17.1) | A coluna da perspetiva usava os 15.000 membros no comportamento, e a final os 12.227 de referência. Nos mesmos membros, a frase "todos os inputs separam melhor os segmentos da sua perspetiva" cai: os passes de convidados separam um pouco melhor nos seis segmentos (0,676 contra 0,674), e as horas de eventos empatam (0,786) | As duas colunas usam os 12.227 de referência. A leitura diz que a perda recai sobretudo nas horas de salas, na receita e na antiguidade |
+| Populações da §16.3 | O R² e a silhouette usam os 12.227 de referência, mas o ARI usa os 15.000 (o do direto é 0,827, e 0,830 nas referências) | O título da tabela diz as duas populações. O texto diz que o direto tem o maior R² entre as soluções de seis segmentos (o corte em sete tem mais) e a melhor silhouette de todas |
+| K-means direto com 50 inicializações | A verificação aceita as 10 inicializações, mas recomenda mostrar também as 50 | O notebook mostra as duas versões: com 50, o ARI mediano é 0,970 e o Jaccard do grupo mais próximo dos Guest hosts é 0,813, ainda abaixo da fusão (0,996 e 0,990). O Jaccard por grupo reutiliza os reajustes já feitos, em vez de os repetir |
+| Recência | Algumas frases da Parte A e da §16.5 ainda diziam que todos os 1.453 têm um último swipe datado há mais de 90 dias. A regra usa o campo de recência tratado: em 190 dos 1.453, os dias foram calculados a partir da data (placeholder 999), por isso a data só é uma verificação independente para 1.249 dos 1.439. "Os dois campos não podem ser ambos exatos" só é verdade se a contagem cobrir os últimos 61 dias, o que os 938 de 941 tornam duvidoso | A §5 imprime a divisão (190, 1.249 e 14 datas impossíveis), e a §18 e o README dizem que a data só é uma verificação independente em 1.249. As definições falam dos dias registados desde o último swipe. A §16.5 explica que o cenário fixa exatamente 61 dias, sob essa hipótese, e o output chama aos 75% "flags originais". O texto lembra que a verificação cobre os 1.453 em qualquer leitura, a começar pelos 215 |
+| Conclusões absolutas | "Não há um número natural de grupos" (§13.6 e §18) diz mais do que os métodos testados mostram. O K-means e o Ward têm perfis semelhantes com fronteiras diferentes, e não "os mesmos segmentos". A maior estabilidade do K-means só foi medida contra o Ward | A redação fica limitada às configurações testadas, nas células, na §18 e no README |
+| Universos | Os 89 adormecidos dos Short-stay light users são 89 dos 115 membros da combinação High spend, short tenure × Long absence. Os 193 dias são a mediana do segmento inteiro (194 nos 1.373 abertos). Há 202 abertos com zero visitas nos Dormant long-standing, mas só 200 têm os dois sinais: 2 só têm a recência imputada. "No limite" do plano quer dizer usar pelo menos 90% da franquia | Um print novo dá os 115, e a leitura do mapa (§16.2) diz que incluem os 89. O cartão dos Dormant long-standing e a §18 dizem os universos, e "at the limit" passa a "near the limit" ou "at least 90% of their allowance" |
+| Arredondamentos | "No máximo 38%" era 38,46%; "nenhum acima de 22,2%" era 22,21%; "pelo menos 0,990" e "nunca abaixo de 0,970" eram 0,98975 e 0,96999 | "Um máximo de 38,5%", "cerca de 22%" e "a mediana mais baixa é 0,990" |
+| Pormenores de método | Ver a lista abaixo da tabela | Frases corrigidas nas células respetivas e na §18. O HDBSCAN imprime também a parte dos Guest hosts que fica como ruído (99,1–100%) |
+| Registo e README | O README incluía a Parte A inteira nas células inalteradas, e a secção 13 falava em divisões "sem mudar nenhum output", embora haja tabelas novas. A tabela de métodos da secção 10 é anterior às famílias novas | O README diz que os ficheiros da Parte A e o dos segmentos são idênticos e que as células cujo código não mudou dão os mesmos outputs. A secção 13 diz "preservando os resultados existentes", a secção 10 indica que a tabela é de 3 de dezembro, e "técnicas que as aulas não deram" passa a "técnicas não desenvolvidas em detalhe nos labs". As frases das secções 1, 10, 12 e 13 sobre a recência e a verificação seguem as do notebook |
+
+Os pormenores de método corrigidos:
+
+- o mean shift com `bin_seeding` move sementes, e não cada membro;
+- o complete linkage não é "mais equilibrado", porque o average tem um grupo máximo menor;
+- a frase sobre "membros extremos" nas linkages não tinha medida que a sustentasse;
+- o R² não cresce sempre com k em ajustes independentes;
+- a Parte A deixa três perspetivas com matrizes alternativas, e não três matrizes;
+- o índice de Jaccard da estabilidade compara conjuntos de membros e é diferente da distância de Jaccard dos serviços;
+- a permutação assume que os membros de um plano são permutáveis;
+- a árvore explica os rótulos, e não a resposta às ofertas;
+- a elegibilidade dos 281 que começam pelo onboarding volta a ser verificada quando este acaba.
+
+**Uma descoberta para o relatório.** Dos 486 Established high spenders abertos, os 179 que mudam de segmento no cenário dos 61 dias valem 43,8% da receita mensal histórica dos que têm receita de referência (134 dos 387); restam 307 no segmento. O notebook imprime agora este número na §16.5. É um bom argumento para verificar os dados antes da campanha de renovação, mas não é receita em risco.
+
+**O que não aplicámos**
+
+- **A grelha da mistura gaussiana não foi alargada.** Num ensaio da verificação, nove componentes tiveram o BIC mais baixo, o que também pode depender de soluções locais. A pergunta da §13.6 é se os métodos apoiam quatro grupos, e não qual é o melhor GMM.
+- **A comparação das 120 ordens possíveis da regra dos serviços fica de fora.** A escolhida é a única com 53 erros, e a segunda tem 595. O notebook não diz que a ordem é a melhor, só que foi lida dos perfis.
+- **O χ² do plano contra a receita desconhecida, na §6, não ganhou a frequência esperada mínima.** Seria 9,0 (49 membros de plano desconhecido × 18,4% de receita desconhecida). É um teste exploratório, fora da família corrigida pelo Holm.
+- **A comparação byte a byte com a versão intermédia de 137 células não foi feita pela verificação,** porque essa cópia não estava guardada. Nós fizemo-la na secção 13.
+
+**Execução.** O notebook continua com 156 células (65 de código) e corre do zero sem erros nem avisos: 141 segundos numa execução isolada, e cerca de 162 segundos em cada uma das duas execuções em simultâneo, a partir da raiz e de `notebooks/`. Mudaram sete células de código, para imprimir os números novos ou comparar a mesma população (§5, §14.5, §16.3, §16.5, §17.1 e duas da §17.2). As outras 58 dão os mesmos outputs que a versão da secção 13; nesta execução, até o gráfico de dispersão do valor saiu igual byte a byte (entre execuções, varia em menos de 90 dos 648.271 píxeis). O CSV dos segmentos e as 10 tabelas do ZIP são idênticos byte a byte. Uma verificação automática confirmou que cada número dos textos alterados aparece nos outputs.
+
+**Estimativa da verificação.** O notebook vale 4,6–4,9 em 5 antes destes acertos e 4,8–5,0 depois. O potencial do relatório é de 48–52 em 55, ou 50–54 depois, consoante a qualidade do PDF. É uma estimativa subjetiva, sem grelha oficial.
+
+**Para o relatório.** A verificação recomenda não acrescentar mais algoritmos e concentrar o esforço no relatório: cerca de 10 a 13 horas para uma primeira versão completa, com revisão.
+
+- **Executive Summary:** um quadro com os seis perfis, os abertos, a primeira ação e o benefício para quem continua.
+- **Results & Validation:**
+  - 5, 6 e 7 segmentos e o K-means direto;
+  - o mapa valor × comportamento;
+  - o R² por input;
+  - os testes nas variáveis fora das distâncias;
+  - o cenário dos 61 dias;
+  - a sobreposição dos Guest hosts.
+- **Strategic Recommendations:**
+  - separar a verificação dos 1.453, o contacto dos 2.206, a oferta imediata dos 678 e o público que depende dos dados (os 179 Established);
+  - para cada perfil, dar o benefício, a elegibilidade, o grupo de controlo, o prazo e o indicador.
+- **Figuras:**
+  - o mapa 4 × 6 em largura total, com a nota de que os 115 da combinação não são os 89 adormecidos;
+  - a matriz dos perfis com menos colunas;
+  - se faltar espaço, a tabela da primeira ação em vez do gráfico de alcance.
+- **Métodos:** citar as fontes junto a cada método e distinguir o que é implementação própria do que são funções de bibliotecas.
+- **Oral:** a verificação tem 12 perguntas novas com respostas curtas, por exemplo:
+  - "porque anunciam 12.227 membros e mostram um ARI de 0,827?";
+  - "a fusão perde informação em todas as variáveis?";
+  - "e se o direto só for menos estável por causa das 10 inicializações?".
+
+  A lista completa ficou na resposta do Codex.
