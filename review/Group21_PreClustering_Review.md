@@ -296,8 +296,8 @@ Passos:
 ## 8. Relatório e uso de IA
 
 - O enunciado (§6.3) permite ferramentas de IA, mas exige um anexo *AI Usage Statement* com as ferramentas usadas e a forma como foram usadas. Neste trabalho foram usados:
-  - o OpenAI Codex, para a primeira versão da preparação, para duas rondas de revisão independente, a 3 de dezembro, para a revisão dos resultados da Parte B, a 4 de dezembro, e para a revisão de fecho do conteúdo, a prova de esforço e a verificação final, a 14 de dezembro (um modelo mais antigo do Codex);
-  - o Claude, para a auditoria dos dados, a reescrita da Parte A, a verificação e a aplicação das revisões, a implementação e escrita da Parte B e a revisão final de 14 de dezembro.
+  - o OpenAI Codex, para a primeira versão da preparação, para duas rondas de revisão independente, a 3 de dezembro, para a revisão dos resultados da Parte B, a 4 de dezembro, para a revisão de fecho do conteúdo, a prova de esforço e a verificação final, a 14 de dezembro (um modelo mais antigo do Codex), e para a revisão dos componentes de bónus, a 16 de dezembro (secção 16);
+  - o Claude, para a auditoria dos dados, a reescrita da Parte A, a verificação e a aplicação das revisões, a implementação e escrita da Parte B, a revisão final de 14 de dezembro, os componentes de bónus de 16 de dezembro e a aplicação da sua revisão (secções 15 e 16), e o primeiro rascunho dos anexos.
 
   O fim da §12 e o fim da §18 do notebook têm notas sobre isto.
 - O grupo é responsável pelas decisões. Antes da Parte B, convém que cada elemento leia as §2–§6 do notebook e consiga explicar as hipóteses da secção 6 deste documento.
@@ -638,3 +638,115 @@ Os pormenores de método corrigidos:
   - "e se o direto só for menos estável por causa das 10 inicializações?".
 
   A lista completa ficou na resposta do Codex.
+
+## 15. Componentes de bónus (16 de dezembro)
+
+O enunciado permite até duas opções de bónus. Cada uma vale até 10% da nota da entrega e só conta se a entrega principal passar. Escolhemos o fuzzy clustering (opção 2) e o dendrograma interativo multi-perspetiva (opção 6). A modelação do impacto financeiro ficou de fora, porque exigiria custos e taxas de resposta que o conjunto de dados não tem.
+
+**Fuzzy c-means.** O notebook é `notebooks/Group21_Bonus_FuzzyClustering.ipynb`, o rascunho das duas páginas está em `report/Group21_Bonus_FuzzyClustering.md` e as figuras em `report/figures/`.
+
+- **Implementação.** O fuzzy c-means foi escrito em NumPy, porque o scikit-learn, a biblioteca que usamos como nas aulas, não o tem. Trabalha no espaço da fusão e é ajustado nos 12.227 membros de referência. Antes de qualquer resultado novo, o notebook reproduz o R² de 0,652 dos segmentos finais e o ARI de 0,827 do K-means direto.
+- **Número de grupos.** Os índices de validade não escolhem nenhum: o coeficiente de partição normalizado fica entre 0,26 e 0,34 para c de 2 a 8 e prefere c = 2, o Xie–Beni prefere c = 5 (valores depois da correção da convergência, secção 16) e a entropia cresce com c nesta grelha.
+- **Duro contra suave.** A melhor solução suave encontrada é a mesma a partir de dez sementes aleatórias ou dos centros dos seis segmentos (objetivo 3.393,0); não está provado que seja o ótimo global. Mantém quatro segmentos, com 88% a 99% dos membros. Divide os Core desk users pela antiguidade e pelo gasto e deixa os Guest hosts sem centro: na geometria de partida, os passes de convidados são 70% da distância ao quadrado entre o centro dos Guest hosts e o dos high spenders. O ARI com os segmentos finais é 0,684, contra 0,827 do K-means.
+- **Pertenças.** Com os centros fixos nos seis segmentos, 68,8% dos membros têm maioria (pelo menos 0,5) no seu segmento: 96% nos Dormant long-standing, 89% nos Short-stay light users, 61% nos Core desk users, 56% nos Event organisers, 46% nos Established high spenders e 23% nos Guest hosts. Há 31,2% de membros disputados. As maiores fronteiras são Core–Short-stay (1.313, membros novos), Core–Established (1.042) e Established–Guest hosts (652).
+- **Ações.** Dos 2.917 elegíveis abertos, 73,7% têm maioria no segmento. O público mais incerto é o do pacote de anfitriões: só 11 dos 218 elegíveis (5,0%) têm maioria. A proposta inicial, oferecer o pacote a todos os 521 que emitem passes, foi substituída por um piloto com grupo de controlo (secção 16).
+
+**O que corrigimos durante o trabalho**
+
+- **Os nomes dos grupos suaves.** A primeira versão nomeava-os pela correspondência com os segmentos, e o grupo chamado "Guest hosts" era, afinal, metade dos Core desk users. Passámos a nomeá-los pelo centro de onde partiram e a medir as pertenças nos centros dos segmentos.
+- **Os limiares.** Os limiares fixos de 0,7 e 0,5 dependiam muito de m: com m = 2,5, quase nenhum membro ficava firme. Passámos aos níveis "maioria", "pluralidade" e "mais perto de outro segmento", e mostramos as quotas para m = 1,5, 2 e 2,5. A ordem dos segmentos quase não muda.
+- **Um falso risco de saída.** Os 335 Established high spenders que se inclinam para os Dormant pareciam estar em risco: pagam a mediana mais alta (683 €/mês) e a utilização é 0,11. Mas 307 são escritórios privados, e a secção 5 do notebook principal mostra que estes membros vêm pouco mas não se afastam. A recomendação passou a ser registar à parte as renovações dos 162 abertos, em vez de os tratar como risco.
+- **Duas populações diferentes.** Os 2.773 membros fora da referência não são os 2.765 com receita imputada, por isso a comparação usa a flag de imputação.
+- **O limite de duas páginas.** O primeiro rascunho tinha cerca de 950 palavras, duas figuras e uma tabela. Estimámos cerca de 3,4 páginas num A4 com a formatação base do Word (Calibri 11, margens de 2,54 cm). Encurtámo-lo para cerca de 470 palavras e mantivemos as duas figuras e a tabela, o que dá cerca de 1,9 páginas na mesma formatação.
+- **Figuras legíveis no relatório.** As duas figuras do rascunho tinham 10 a 11 polegadas de largura e, à largura da página, o texto ficava com cerca de 6 pt. Passaram a ter 7,5 polegadas, e o texto fica com cerca de 8 pt. Os números não mudaram.
+
+**Dendrograma multi-perspetiva.** A app está em `dendrogram_app/` e os testes em `tests/test_dendrogram.py`.
+
+- **As árvores.** É uma app Streamlit + Plotly no estilo do dashboard da Entrega 1, com as quatro árvores do notebook (a secção 16 acrescenta duas exploratórias):
+  - valor, com 16 folhas: quatro subgrupos K-means de cada segmento, fundidos por Ward ponderado;
+  - comportamento, com 24 folhas construídas da mesma forma;
+  - serviços: os 32 padrões, com ligação média e distância de Jaccard, como na secção 15 do notebook;
+  - segmentos finais: as 23 combinações, com Ward ponderado, como na secção 16.
+- **Fidelidade ao notebook.** O corte em seis das árvores dos serviços e dos segmentos finais reproduz exatamente os seis perfis e os seis segmentos. Nas árvores de valor e de comportamento, o corte no k do notebook concorda com os segmentos K-means a ARI 0,922 e 0,878 (0,638 e 0,721 antes da correção dos pesos da secção 16); o notebook encontrou 0,778 e 0,583 entre K-means e Ward nos membros.
+- **Funcionalidades.**
+  - Navegação: clicar num nó abre-o (um callback abre-o antes de a página ser redesenhada). Há botões para o pai e para as duas partes, um seletor dos grupos do corte e um painel de detalhe com o perfil do grupo ao lado das duas partes.
+  - Comparação: com outra perspetiva ou com o plano, o tipo de conta, a idade, o país e o setor, em barras e num mapa de calor com o ARI.
+
+  Como no notebook (secção 8), a demografia não entra nas árvores do notebook; a árvore demográfica da secção 16 é exploratória e não mexe nos segmentos.
+- **A granularidade.** O corte depende do número de subgrupos: com 4, 6, 8 e 12 subgrupos por segmento, o ARI no corte do notebook é 0,922, 0,589, 0,723 e 0,576 no valor e 0,878, 0,802, 0,659 e 0,616 no comportamento (valores depois da correção da secção 16; antes, 0,64, 0,32, 0,41 e 0,45 no valor). Ficaram quatro subgrupos, para a árvore ser legível, e a app mostra a concordância e esta sensibilidade.
+- **O vídeo.** O vídeo de até cinco minutos fica a cargo do grupo; o guião está em `dendrogram_app/README.md`.
+
+**Verificação**
+
+- **Notebook do fuzzy.** Tem 21 células (8 de código, 274 linhas não vazias) e corria em cerca de 22 segundos, a partir da raiz e de `notebooks/`, com outputs idênticos (os números depois da revisão estão na secção 16). Uma verificação automática confirmou que cada número do texto do notebook e do rascunho aparece nos outputs; só os números de aluno ficam de fora.
+- **Testes.** `python -m pytest tests -q` passou os 6 testes: 3 do dashboard da Entrega 1 e 3 do dendrograma (11 depois da secção 16).
+- **App.** O servidor arrancou e respondeu. Não há exportação estática do Plotly neste ambiente, por isso verificámos as figuras das árvores reproduzindo a geometria das traces em Matplotlib.
+
+**Anexos.** `report/Group21_Clustering_Annexes.md` tem:
+
+- a Contribution Statement, com João Frade preenchido, e Alfredo Soudo e Maria Coutinho por preencher;
+- a Responsibility Statement;
+- o AI Usage Statement, em branco: o grupo decide o que escrever.
+
+## 16. Revisão independente dos componentes de bónus (16 de dezembro)
+
+O Codex reviu, numa cópia, os 12 ficheiros por publicar sobre o commit 20af8d6. Reexecutou os dois notebooks e os testes, abriu a app num navegador e refez os cálculos com scripts próprios. O veredicto foi:
+
+- não publicar antes de corrigir os bónus;
+- o notebook principal pode ficar como está;
+- a Maria pode começar o relatório a partir do notebook principal em 20af8d6.
+
+Nenhuma correção mexe nos 15.000 membros, nos seis segmentos, no ficheiro de segmentos ou nos resultados do notebook principal. Verificámos cada ponto antes de o aplicar.
+
+**O que estava errado e foi corrigido**
+
+- **Os pesos das árvores de valor e de comportamento (erro nosso).** Ao calcular a primeira folha, os membros dos segmentos ainda por visitar tinham folha 0 e entravam no centro e no peso dessa folha. A folha 0 pesava 10.511 em vez de 834 no valor e 10.610 em vez de 202 no comportamento. Como as atribuições finais estavam certas, contar os membros não detetava o erro. Um teste novo, que falhou antes da correção, compara agora os pesos e os centros com os membros de cada folha. O ARI no corte do notebook passou de 0,638 para 0,922 no valor e de 0,721 para 0,878 no comportamento. As leituras das árvores mudaram:
+  - no valor, os dois segmentos de gasto alto formam subárvores completas;
+  - no comportamento, só os Event organisers e a Long absence formam subárvores completas, e os Meeting-room users partilham uma com 202 Regular desk users;
+  - a Long absence junta-se na fusão 19 de 23 (altura 73,4), e não cedo.
+- **A convergência do fuzzy.** As corridas paravam sem aviso às 300 iterações. Em c = 5, os dez arranques atingiam o limite (convergem entre 856 e 1.557 iterações). Agora o limite é de 2.000 iterações e a corrida para com um erro se não convergir. Em c = 5, o Xie–Beni passou de 0,395 para 0,329, claramente abaixo do valor em c = 2 (0,398), e o coeficiente modificado passou de 0,312 para 0,319. Os resultados com seis grupos, a B1 e a B2 não mudaram. O notebook passou a correr em cerca de 37 segundos.
+- **A legenda da B2.** O eixo dizia "segunda maior pertença". Para 888 dos 4.680 membros disputados, o segmento mais próximo já não é o seu, e a coluna mostra a maior pertença de todas. O eixo passou a "maior pertença entre os outros cinco segmentos" e a figura foi reexportada. As contagens não mudaram.
+- **A oferta do pacote de anfitriões.** "Oferecer a todos os 521" era forte demais. Os 521 vêm da intensidade depois da preparação, que inclui 38 valores imputados. O notebook passou a mostrar três definições ao longo da ordem de contacto do notebook principal:
+  - intensidade positiva depois da preparação: 521 membros;
+  - passes emitidos registados: 483;
+  - flag de uso: 590.
+
+  Dos 483 com passes registados, 36 vão primeiro para a verificação de faturação e 215 para o onboarding. Ficam 232 livres para uma oferta: 112 Guest hosts e 120 de outros segmentos. Só 24 deles não eram já abrangidos por alguma regra. A recomendação passou a ser um piloto com grupo de controlo nesses 232. A regra base dos 218 Guest hosts elegíveis mantém-se: 101 recebem primeiro o onboarding e 117 recebem primeiro a oferta. O número deles com maioria depende de m: 115, 11 e 3 para m = 1,5, 2 e 2,5.
+- **O estado da app.** Ao mudar de perspetiva e voltar, o corte e a comparação voltavam ao início, porque o Streamlit apaga as chaves dos widgets que não desenha. O seletor de grupos também ficava com a escolha antiga depois de navegar. Corrigimos isto guardando cópias das chaves na sessão e limpando o seletor depois de navegar. Dois testes novos reproduziam os dois problemas antes da correção.
+
+**O que acrescentámos**
+
+- **Duas árvores exploratórias.** O João decidiu acrescentá-las para cobrir as perspetivas temporal e demográfica do critério:
+  - a demográfica junta as 54 combinações de faixa etária e país, com indicadores binários e Ward ponderado, e mantém visível a idade desconhecida. O primeiro corte dá quatro grupos (3.818, 3.592, 3.615 e 3.975), com ARI 0,007 face aos segmentos finais;
+  - a temporal parte de 16 subgrupos K-means na antiguidade e no logaritmo dos dias sem visita, também com Ward ponderado. O primeiro corte dá quatro grupos (4.891, 3.909, 4.660 e 1.540), com ARI 0,527. O último grupo tem os 1.415 Dormant long-standing.
+
+  Não há partição do notebook com que as comparar. Por isso, o primeiro corte é o maior salto de altura entre três e seis grupos, e a app identifica-as como exploratórias. Não entram na fusão.
+- **A sensibilidade à granularidade.** Com 4, 6, 8 e 12 subgrupos por segmento, o ARI é 0,922, 0,589, 0,723 e 0,576 no valor e 0,878, 0,802, 0,659 e 0,616 no comportamento. A app mostra estes valores.
+- **O texto do fuzzy.** Acrescentámos as fontes e as fórmulas dos índices (Bezdek, 1981; Davé, 1996; Xie e Beni, 1991). A linguagem também ficou mais cuidadosa:
+  - "melhor solução encontrada" em vez de ótimo;
+  - centros fixos nas secções 4 a 6;
+  - uma pertença de 0,8 não é uma probabilidade de 80%;
+  - o público suave mede a proximidade ao perfil e não conta compradores;
+  - "dois diagnósticos relacionados" em vez de "dois sinais independentes".
+
+  Juntámos ainda dois números: os três maiores pares cobrem 3.007 dos 4.680 disputados, e os 307 escritórios privados que se inclinam para os Dormant foram comparados dentro do plano (0,77 visitas por semana, contra 5,16 nos outros 215).
+- **O rascunho das duas páginas.** Recebeu as mesmas correções e foi encurtado para caber. A estimativa é de cerca de 1,87 páginas sem as referências, num A4 com a formatação base do Word. A paginação no template final está por confirmar.
+- **Os READMEs.** Passaram a explicar a instalação primeiro, os testes que são saltados sem dados e os tempos novos. O guião do vídeo, com 4 min 35 s, usa os números verificados.
+
+**O que não aplicámos e porquê**
+
+- **Manter `report/` privado.** O João decidiu publicá-lo, para que as ligações do README e deste registo funcionem.
+- **A exceção ASGI que o Codex viu ao servir um recurso estático.** Não se repetiu. A página, os recursos estáticos e duas cargas completas num navegador WebKit, uma delas com a mudança para a árvore temporal, responderam sem nenhum erro no registo do servidor.
+
+**O que fica para o grupo**
+
+- Gravar o vídeo, com até cinco minutos, depois de publicar, com a versão que estiver no GitHub e no navegador da gravação.
+- Alfredo e Maria preenchem as suas contribuições. O grupo escreve o AI Usage, que ficou em branco por decisão do João, e os três confirmam a Responsibility depois de lerem a versão final.
+- Confirmar se as duas páginas do bónus contam para as dez do corpo. Sem indicação da cadeira, a opção prudente é ficarem dentro das dez.
+
+**Verificação (17 de dezembro)**
+
+- **Testes.** `python -m pytest tests -q` passou os 11 testes, 3 do dashboard e 8 do dendrograma. Numa cópia sem dados, passam 2 testes do dendrograma e 6 são saltados.
+- **Notebook do fuzzy.** Correu em cerca de 37 segundos a partir da raiz e de `notebooks/`, sem erros nem avisos. Os outputs são idênticos aos guardados. Cada número do texto do notebook e do rascunho aparece nos outputs, à exceção dos números de aluno e das páginas das referências.
+- **App.** O servidor arrancou só em localhost e respondeu. As vistas foram verificadas em capturas.
+- **Notebook principal e `delivery/`.** Não foram alterados.

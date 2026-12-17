@@ -52,6 +52,9 @@ python -m pytest tests/test_dashboard.py -q
 
 - `notebooks/`: project analysis notebooks.
 - `dashboard/`: interactive app and descriptive-data helpers.
+- `dendrogram_app/`: Deliverable 2 bonus, the interactive multi-view dendrogram.
+- `report/`: drafts for the Deliverable 2 report (bonus write-up and annexes). Its two figures are the fuzzy notebook's Sections 4 and 5 figures, exported at 200 dpi.
+- `tests/`: tests of the two apps.
 - `slides/`: editable presentation.
 - `delivery/`: final notebook and PDF for submission.
 - `data/raw/`: original dataset, stored locally and ignored by Git.
@@ -129,6 +132,26 @@ The notebook writes `data/processed/preclustering/Group21_PreClustering_Data.zip
 
 Part B writes `data/processed/clustering/Group21_Segments.csv` (ignored by Git). It holds, for each member, the value segment, behavior segment, service profile and final segment, plus 9 flags (13 columns): the actions' rules (billing check, the 215 to check first, onboarding, eligibility for the segment's action), apparent status, whether the revenue was recorded, and whether the value or final segment depends on the revenue estimate.
 
-[The review of the preparation](review/Group21_PreClustering_Review.md), in Portuguese, records the changes since Deliverable 1, the three review rounds, the business signals added afterwards, the Part B results, their review, the content-closure review, the stress test and the final verification of 14 December. Earlier versions are kept locally: the first draft in `.local/precluster-backup-2026-12-02/` and the reviewed version in `.local/precluster-backup-2026-12-03/`.
+[The review of the preparation](review/Group21_PreClustering_Review.md), in Portuguese, records the changes since Deliverable 1, the three review rounds, the business signals added afterwards, the Part B results, their review, the content-closure review, the stress test, the final verification of 14 December, the bonus components of 16 December and their review. Earlier versions are kept locally: the first draft in `.local/precluster-backup-2026-12-02/` and the reviewed version in `.local/precluster-backup-2026-12-03/`.
 
 Tested on 14 December 2026 with Python 3.14.6, pandas 3.1.0, NumPy 2.5.4, scikit-learn 1.9.0, SciPy 1.18.1, Matplotlib 3.11.2 and MiniSom 2.3.6 (added to `requirements.txt` for the self-organizing map). In that run, all 65 code cells executed in order without errors or warnings, from the repository root and from `notebooks/`. Part A's processed files and the segment file are identical to those of the previous version, so every member keeps its segments, and the code cells whose code did not change gave the same outputs (the value scatter chart differs by a few pixels between any two runs). The orientation of the self-organizing map is fixed in the code, so the map does not depend on the signs that the linear-algebra library gives its principal components.
+
+### Deliverable 2 bonus components
+
+The guidelines allow up to two bonus options. Both use the files that the clustering notebook writes, so run it first.
+
+- **Fuzzy clustering** ([notebook](notebooks/Group21_Bonus_FuzzyClustering.ipynb), [two-page draft](report/Group21_Bonus_FuzzyClustering.md)). Fuzzy c-means, written in NumPy, works in the space of the merge.
+  - **Number of clusters.** The validity indices settle on no number of clusters: the normalised partition coefficient prefers two, the Xie–Beni index five.
+  - **Best soft solution found.** With six clusters it keeps four of the six segments, splits Core desk users by tenure and spend, and leaves Guest hosts without a centre (ARI 0.684 with the final segments, against 0.827 for K-means).
+  - **Membership at the six segments' centres.** 68.8% of the members hold a majority in their segment, from 96% in Dormant long-standing to 23% in Guest hosts; 31.2% are contested.
+  - **Actions.** 73.7% of the 2,917 eligible open members hold a majority. The soft audience (the sum of their memberships) measures closeness to the segment's profile, not buyers. The hosting bundle's audience is the weakest (11 of 218, 5.0%), so the draft proposes a pilot, against a control group, on the 232 open members with guest passes on record who need no billing check or onboarding first (112 Guest hosts, 120 others).
+
+  The notebook runs in about 40 seconds, from the repository root or from `notebooks/`, and writes no file. Each run of fuzzy c-means stops with an error unless it converges within 2,000 iterations.
+- **Interactive multi-view dendrogram** ([app](dendrogram_app/app.py), [instructions and video script](dendrogram_app/README.md)). A Streamlit app with six trees: the clustering notebook's four perspectives (value, behavior, services and the final segments) and two exploratory ones (demographic: age band × country; temporal: tenure × days without a visit).
+  - **Navigation.** Click to open any cluster, move the cut and switch perspective; each perspective keeps its own cut and comparison.
+  - **Comparison.** Compare a cluster, or a cut, with another perspective or with plan, account type, age band, country and industry.
+  - **Faithful to the notebook.** The services and final trees reproduce the notebook's six profiles and six segments exactly. The value and behavior trees start from sub-groups and agree with the notebook's segments at ARI 0.922 and 0.878; the agreement depends on the number of sub-groups, which the app reports. The exploratory trees have no partition to compare with: their first cut is the largest jump in merging height between three and six groups. `tests/test_dendrogram.py` checks all of this and drives the app.
+
+  Install `requirements-dashboard.txt` first, then run `python -m streamlit run dendrogram_app/app.py`. The guidelines also ask for a video of at most five minutes, to be recorded by the group; the app's README has a script.
+
+Tested on 17 December 2026 with the environment above plus Streamlit 1.58.0 and Plotly 6.7.0. The fuzzy notebook ran without errors from both folders, with identical outputs, and `python -m pytest tests -q` passed all 11 tests (3 for the Deliverable 1 dashboard, 8 for the dendrogram; without the clustering notebook's files, 6 of the dendrogram's tests are skipped).
